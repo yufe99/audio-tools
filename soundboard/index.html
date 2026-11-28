@@ -1,0 +1,1320 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="description" content="Free online soundboard — 56 instant-play sounds for Discord, streams, games and classrooms. No signup, no download. Every sound downloadable as MP3 or WAV." />
+    <link rel="icon" href="data:," />
+    <title>Soundboard — Free Online Soundboard, No Signup</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js"></script>
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+      * { box-sizing: border-box; }
+      :root {
+        --bg: #e9f4ee;
+        --surface: #ffffff;
+        --surface-2: #dcebe2;
+        --ink: #122019;
+        --ink-soft: #4c5f55;
+        --line: #c3d8cc;
+        --accent: #0b7285;
+        --accent-ink: #ffffff;
+        --focus: #0b6bcb;
+        --hl: #63e6be;
+        --pad-1: #ff5a3c; --pad-2: #f5a800; --pad-3: #009e8c; --pad-4: #2f7fc4;
+        --pad-5: #e05299; --pad-6: #6aa84f; --pad-7: #e86a17; --pad-8: #7a5fd0;
+        --radius: 20px;
+        --shadow: 0 6px 18px rgba(18,32,25,.10);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0b120e;
+          --surface: #15211a;
+          --surface-2: #1f2f26;
+          --ink: #eef7f1;
+          --ink-soft: #a7bcb0;
+          --line: #2b4034;
+          --hl: #0ca678;
+          --shadow: 0 6px 18px rgba(0,0,0,.45);
+        }
+      }
+      html { scroll-behavior: smooth; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
+        line-height: 1.5;
+        -webkit-font-smoothing: antialiased;
+      }
+      a { color: inherit; }
+      :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 6px; }
+
+      /* ---------- top nav ---------- */
+      .topbar {
+        position: sticky; top: 0; z-index: 40;
+        background: var(--ink);
+        color: var(--bg);
+      }
+      .topbar-in {
+        max-width: 1180px; margin: 0 auto; padding: 0 16px;
+        display: flex; align-items: center; gap: 4px; flex-wrap: wrap;
+      }
+      .topbar nav { display: flex; flex-wrap: wrap; gap: 2px; }
+      .topbar a.navlink {
+        display: inline-flex; align-items: center; min-height: 44px;
+        padding: 0 12px; text-decoration: none; font-weight: 700; font-size: .95rem;
+        border-radius: 8px;
+      }
+      .topbar a.navlink:hover { background: rgba(255,255,255,.14); }
+      .topbar a.navlink[aria-current="page"] { background: var(--accent); color: #ffffff; }
+      .topbar .spacer { flex: 1; }
+      .free-tag {
+        font-size: .8rem; font-weight: 800; letter-spacing: .02em;
+        border-radius: 999px; padding: 5px 11px;
+        background: var(--hl); color: #122019; white-space: nowrap;
+      }
+
+      main { max-width: 1180px; margin: 0 auto; padding: 0 16px 64px; }
+
+      /* ---------- hero / tool head ---------- */
+      .tool-head { padding: 28px 0 6px; }
+      h1 {
+        font-size: clamp(1.9rem, 5.2vw, 3.1rem);
+        font-weight: 900; letter-spacing: -0.02em; line-height: 1.04; margin: 0 0 8px;
+      }
+      h1 .hl { background: var(--hl); color: #122019; padding: 0 .18em; border-radius: 10px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+      .lede { font-size: 1.06rem; color: var(--ink-soft); max-width: 62ch; margin: 0 0 4px; }
+      .lede strong { color: var(--ink); }
+
+      /* ---------- toolbar ---------- */
+      .toolbar {
+        position: sticky; top: 56px; z-index: 30;
+        background: var(--surface);
+        padding: 14px 16px 12px;
+        margin-top: 16px;
+        border: 2px solid var(--ink);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+      }
+      .toolbar-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+      .search-wrap { position: relative; flex: 1 1 240px; max-width: 420px; }
+      .search-wrap svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 18px; height: 18px; color: var(--ink-soft); pointer-events: none; }
+      #search {
+        width: 100%; height: 44px; padding: 0 14px 0 38px;
+        border: 2px solid var(--ink); border-radius: 10px;
+        background: var(--surface); color: var(--ink);
+        font: inherit; font-size: 1rem;
+      }
+      .ctl-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+      .ctl-label { font-size: .82rem; font-weight: 700; color: var(--ink-soft); text-transform: uppercase; letter-spacing: .06em; }
+      input[type="range"] { width: 120px; accent-color: var(--accent); min-height: 36px; }
+      .btn {
+        display: inline-flex; align-items: center; gap: 7px;
+        border: 2px solid var(--ink); background: var(--surface); color: var(--ink);
+        border-radius: 10px; padding: 0 14px; min-height: 40px;
+        font: inherit; font-weight: 700; font-size: .92rem; cursor: pointer;
+        box-shadow: var(--shadow); text-decoration: none;
+      }
+      .btn:hover { transform: translateY(-1px); }
+      .btn:active { transform: translateY(1px); box-shadow: none; }
+      .btn.primary { background: var(--accent); color: var(--accent-ink); }
+      .btn svg { width: 16px; height: 16px; flex: none; }
+      .seg { display: inline-flex; border: 2px solid var(--ink); border-radius: 10px; overflow: hidden; }
+      .seg button {
+        border: 0; background: var(--surface); color: var(--ink);
+        font: inherit; font-weight: 700; font-size: .9rem; padding: 0 14px; min-height: 38px; cursor: pointer;
+      }
+      .seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+      .toggle-btn[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+
+      /* ---------- category tabs ---------- */
+      .tabs { display: flex; gap: 8px; flex-wrap: wrap; padding: 16px 0 4px; }
+      .tab {
+        border: 2px solid var(--ink); background: var(--surface); color: var(--ink);
+        border-radius: 999px; padding: 0 16px; min-height: 40px;
+        font: inherit; font-weight: 800; font-size: .95rem; cursor: pointer;
+      }
+      .tab:hover { background: var(--surface-2); }
+      .tab[aria-selected="true"] { background: var(--ink); color: var(--bg); }
+      .tab .count { font-weight: 600; opacity: .65; font-size: .82em; margin-left: 5px; }
+
+      .cat-intro { color: var(--ink-soft); max-width: 68ch; margin: 10px 0 0; }
+      .cat-intro strong { color: var(--ink); }
+      .result-line { font-size: .9rem; color: var(--ink-soft); margin: 14px 0 10px; font-weight: 600; }
+
+      /* ---------- pad grid ---------- */
+      .grid {
+        display: grid; gap: 12px;
+        grid-template-columns: repeat(auto-fill, minmax(158px, 1fr));
+      }
+      .pad {
+        --pad: var(--pad-1);
+        position: relative; text-align: left;
+        border: 2px solid var(--ink); border-radius: var(--radius);
+        background: color-mix(in srgb, var(--pad) 13%, var(--surface)); color: var(--ink);
+        padding: 16px 14px 12px; cursor: pointer;
+        box-shadow: var(--shadow);
+        font: inherit;
+        display: flex; flex-direction: column; gap: 8px;
+        min-height: 124px;
+      }
+      .pad::before {
+        content: ""; position: absolute; top: 10px; left: 14px; right: 14px; height: 8px;
+        background: var(--pad); border-radius: 999px;
+      }
+      .pad:hover { transform: translateY(-2px); }
+      .pad:active { transform: translateY(1px) scale(.99); box-shadow: none; }
+      .pad.playing { background: var(--pad); color: #fff; }
+      .pad.playing .pad-meta, .pad.playing .pad-cat { color: rgba(255,255,255,.85); }
+      .pad.playing .key-badge { background: #fff; color: #17171a; }
+      .pad.playing .dl-btn { background: rgba(255,255,255,.18); color: #fff; border-color: #fff; }
+      .pad-top { display: flex; justify-content: space-between; align-items: flex-start; margin-top: 12px; }
+      .bars { display: inline-flex; align-items: flex-end; gap: 2.5px; height: 18px; }
+      .bars i { display: block; width: 4px; background: var(--pad); border-radius: 2px; }
+      .pad.playing .bars i { background: #fff; animation: bounce .5s ease-in-out infinite alternate; }
+      .pad.playing .bars i:nth-child(2) { animation-delay: .12s; }
+      .pad.playing .bars i:nth-child(3) { animation-delay: .24s; }
+      .pad.playing .bars i:nth-child(4) { animation-delay: .06s; }
+      @keyframes bounce { from { transform: scaleY(.35); } to { transform: scaleY(1); } }
+      .key-badge {
+        font-family: ui-monospace, "SF Mono", Menlo, monospace;
+        font-size: .78rem; font-weight: 700;
+        border: 2px solid var(--ink); border-radius: 6px;
+        background: var(--surface-2); color: var(--ink);
+        min-width: 26px; height: 26px; padding: 0 5px;
+        display: inline-flex; align-items: center; justify-content: center;
+        text-transform: uppercase;
+      }
+      .pad-name { font-weight: 800; font-size: 1.02rem; line-height: 1.2; }
+      .pad-meta { display: flex; gap: 8px; align-items: center; margin-top: auto; }
+      .pad-cat { font-size: .78rem; font-weight: 700; color: var(--ink-soft); text-transform: uppercase; letter-spacing: .05em; }
+      .pad-dur { font-size: .8rem; color: var(--ink-soft); font-variant-numeric: tabular-nums; margin-left: auto; }
+      .dl-btn {
+        width: 38px; height: 38px; min-height: 38px; flex: none;
+        display: inline-flex; align-items: center; justify-content: center;
+        border: 2px solid var(--ink); border-radius: 9px;
+        background: var(--surface); color: var(--ink); cursor: pointer;
+      }
+      .dl-btn:hover { background: var(--surface-2); }
+      .dl-btn svg { width: 17px; height: 17px; }
+      .dl-btn.busy { opacity: .55; pointer-events: none; }
+
+      .empty {
+        border: 2px dashed var(--line); border-radius: var(--radius);
+        padding: 36px 20px; text-align: center; color: var(--ink-soft);
+      }
+      .empty strong { color: var(--ink); display: block; font-size: 1.1rem; margin-bottom: 4px; }
+
+      /* ---------- upload ---------- */
+      .upload-band {
+        margin-top: 34px; border: 2px solid var(--ink); border-radius: var(--radius);
+        background: var(--surface); padding: 20px; box-shadow: var(--shadow);
+        display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between;
+      }
+      .upload-band h2 { margin: 0 0 4px; font-size: 1.25rem; font-weight: 900; }
+      .upload-band p { margin: 0; color: var(--ink-soft); max-width: 56ch; }
+      #file-input { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+
+      /* ---------- generic content views ---------- */
+      .view { display: none; }
+      .view.active { display: block; }
+      .prose { max-width: 72ch; padding-top: 28px; }
+      .prose h1 { font-size: clamp(1.7rem, 4.4vw, 2.5rem); }
+      .prose h2 { font-size: 1.3rem; font-weight: 900; margin: 30px 0 8px; letter-spacing: -.01em; }
+      .prose h3 { font-size: 1.05rem; font-weight: 800; margin: 22px 0 6px; }
+      .prose p, .prose li { color: var(--ink-soft); }
+      .prose p strong, .prose li strong { color: var(--ink); }
+      .prose ul, .prose ol { padding-left: 22px; }
+      .prose li { margin: 5px 0; }
+      .steps { counter-reset: step; list-style: none; padding: 0; margin: 18px 0; display: grid; gap: 12px; }
+      .steps li {
+        counter-increment: step; position: relative;
+        border: 2px solid var(--ink); border-radius: var(--radius);
+        background: var(--surface); padding: 16px 16px 16px 64px; color: var(--ink-soft);
+        box-shadow: var(--shadow);
+      }
+      .steps li::before {
+        content: counter(step); position: absolute; left: 16px; top: 14px;
+        width: 34px; height: 34px; border-radius: 50%;
+        background: var(--accent); color: #fff; border: 2px solid var(--ink);
+        font-weight: 900; display: flex; align-items: center; justify-content: center;
+      }
+      .steps li strong { display: block; color: var(--ink); font-size: 1.02rem; margin-bottom: 2px; }
+      .callout {
+        border: 2px solid var(--ink); border-radius: var(--radius);
+        background: var(--hl); color: #122019; padding: 16px 18px; margin: 20px 0; font-weight: 600;
+      }
+      .price-card {
+        border: 2px solid var(--ink); border-radius: var(--radius); background: var(--surface);
+        box-shadow: var(--shadow); padding: 24px; max-width: 560px; margin-top: 18px;
+      }
+      .price-card .price { font-size: 2.6rem; font-weight: 900; letter-spacing: -.02em; line-height: 1; }
+      .price-card ul { list-style: none; padding: 0; margin: 16px 0 0; display: grid; gap: 9px; }
+      .price-card li { display: flex; gap: 9px; align-items: flex-start; color: var(--ink-soft); }
+      .price-card li svg { width: 18px; height: 18px; flex: none; margin-top: 2px; color: var(--pad-3); }
+      .faq { margin-top: 8px; }
+      .faq details { border-bottom: 1px solid var(--line); padding: 6px 0; }
+      .faq summary { font-weight: 800; cursor: pointer; padding: 8px 0; display: flex; align-items: center; }
+      .faq p { margin: 0 0 12px; }
+      form.contact { display: grid; gap: 12px; max-width: 560px; margin-top: 16px; }
+      form.contact label { font-weight: 700; font-size: .92rem; display: grid; gap: 6px; }
+      form.contact input, form.contact textarea, form.contact select {
+        border: 2px solid var(--ink); border-radius: 10px; background: var(--surface);
+        color: var(--ink); font: inherit; padding: 10px 12px; width: 100%;
+      }
+      form.contact textarea { min-height: 120px; resize: vertical; }
+
+      /* ---------- below-tool sections on home ---------- */
+      .home-extra { margin-top: 44px; }
+      .home-extra h2 { font-size: 1.45rem; font-weight: 900; letter-spacing: -.01em; margin: 0 0 6px; }
+      .home-extra > p { color: var(--ink-soft); max-width: 68ch; margin: 0 0 16px; }
+      .cat-cards { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); }
+      .cat-card {
+        border: 2px solid var(--ink); border-radius: var(--radius); background: var(--surface);
+        padding: 16px; text-decoration: none; box-shadow: var(--shadow); display: block;
+      }
+      .cat-card:hover { transform: translateY(-2px); }
+      .cat-card .swatch { height: 10px; border-radius: 6px; border: 2px solid var(--ink); margin-bottom: 12px; }
+      .cat-card strong { font-size: 1.05rem; display: block; margin-bottom: 3px; }
+      .cat-card span { color: var(--ink-soft); font-size: .92rem; }
+
+      footer {
+        border-top: 2px solid var(--ink); margin-top: 56px;
+      }
+      .footer-in {
+        max-width: 1180px; margin: 0 auto; padding: 22px 16px 34px;
+        display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: center;
+      }
+      footer nav { display: flex; flex-wrap: wrap; gap: 4px 18px; }
+      footer a { font-weight: 600; font-size: .92rem; padding: 6px 0; display: inline-block; }
+      footer .fine { color: var(--ink-soft); font-size: .85rem; width: 100%; margin: 6px 0 0; }
+
+      #toast {
+        position: fixed; left: 50%; bottom: 22px; transform: translate(-50%, 80px);
+        background: var(--ink); color: var(--bg); font-weight: 700; font-size: .95rem;
+        padding: 12px 18px; border-radius: 12px; z-index: 60; max-width: min(92vw, 480px);
+        text-align: center; transition: transform .25s ease; pointer-events: none;
+      }
+      #toast.show { transform: translate(-50%, 0); }
+
+      .kbd-hint { font-size: .85rem; color: var(--ink-soft); margin-top: 10px; }
+      .kbd-hint kbd {
+        font-family: ui-monospace, Menlo, monospace; font-size: .8em;
+        border: 1.5px solid var(--ink-soft); border-bottom-width: 3px; border-radius: 5px; padding: 1px 5px;
+      }
+      @media (max-width: 640px) {
+        .toolbar { top: 52px; }
+        .grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+        input[type="range"] { width: 96px; }
+        .free-tag { display: none; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        html { scroll-behavior: auto; }
+        .pad.playing .bars i { animation: none; }
+        .pad:hover, .cat-card:hover, .btn:hover { transform: none; }
+        #toast { transition: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-in">
+        <nav aria-label="Main">
+          <a class="navlink" href="#/" data-nav="board">Soundboard</a>
+          <a class="navlink" href="#/how-to-discord" data-nav="guide">Discord Guide</a>
+          <a class="navlink" href="#/pricing" data-nav="pricing">Pricing</a>
+          <a class="navlink" href="#/contact" data-nav="contact">Contact</a>
+        </nav>
+        <div class="spacer"></div>
+        <span class="free-tag">100% FREE · NO SIGNUP</span>
+      </div>
+    </header>
+
+    <main>
+      <!-- ================= BOARD VIEW ================= -->
+      <section class="view" id="view-board">
+        <div class="tool-head">
+          <h1 id="board-title">Free online <span class="hl">soundboard</span></h1>
+          <p class="lede" id="board-lede">Tap a pad, hear the sound — instantly. <strong>56 sounds</strong> for Discord calls, streams, games and classrooms. No signup, no download, nothing to install. Every sound can be saved as an MP3 or WAV file for your own Discord soundboard.</p>
+          <p class="cat-intro" id="cat-intro" hidden></p>
+        </div>
+
+        <div class="toolbar" role="region" aria-label="Soundboard controls">
+          <div class="toolbar-row">
+            <div class="search-wrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+              <input id="search" type="search" placeholder="Search sounds — try “boom”, “bell”, “laser”…" aria-label="Search sounds" autocomplete="off" />
+            </div>
+            <div class="ctl-group">
+              <label class="ctl-label" for="volume">Volume</label>
+              <input id="volume" type="range" min="0" max="100" value="85" aria-label="Master volume" />
+            </div>
+            <div class="ctl-group">
+              <span class="ctl-label" id="fmt-label">Download as</span>
+              <div class="seg" role="group" aria-labelledby="fmt-label">
+                <button type="button" id="fmt-wav" aria-pressed="false">WAV</button>
+                <button type="button" id="fmt-mp3" aria-pressed="true">MP3</button>
+              </div>
+            </div>
+            <div class="ctl-group">
+              <button class="btn toggle-btn" type="button" id="overlap-btn" aria-pressed="true" title="When on, sounds can play over each other">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4"/></svg>
+                Overlap
+              </button>
+              <button class="btn" type="button" id="stop-btn">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+                Stop all
+              </button>
+              <label class="btn primary" for="file-input">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4m0 0 4 4m-4-4L8 8"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+                Add your sound
+              </label>
+              <input id="file-input" type="file" accept="audio/*" multiple aria-label="Upload your own sound files" />
+            </div>
+          </div>
+          <p class="kbd-hint">Keyboard: press the key shown on each pad (<kbd>1</kbd>–<kbd>9</kbd>, <kbd>Q</kbd>, <kbd>W</kbd>, <kbd>E</kbd>…) to play it hands-free — handy mid-stream. Pads past the first 36 use <kbd>Shift</kbd> + key, shown as <kbd>⇧</kbd> on the pad. <kbd>Esc</kbd> stops everything.</p>
+        </div>
+
+        <div class="tabs" role="tablist" aria-label="Sound categories" id="tabs"></div>
+
+        <p class="result-line" id="result-line" aria-live="polite"></p>
+        <div class="grid" id="grid"></div>
+        <div class="empty" id="empty" hidden>
+          <strong>No sounds match that search</strong>
+          Try a shorter word — “boom”, “ding”, “laugh” — or clear the search to see the full board.
+        </div>
+
+        <div class="upload-band">
+          <div>
+            <h2>Bring your own sound</h2>
+            <p>Upload an MP3, WAV or OGG clip and it becomes a pad on your board. Your files stay in this browser on this device — they are never uploaded to a server, and they are kept only for this visit.</p>
+          </div>
+          <label class="btn primary" for="file-input">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4m0 0 4 4m-4-4L8 8"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+            Upload a sound
+          </label>
+        </div>
+
+        <div class="home-extra" id="home-extra">
+          <h2>Boards for every moment</h2>
+          <p>Each collection is its own page, so you can bookmark the one you reach for — the meme board for game night, the classroom board for quiz time.</p>
+          <div class="cat-cards" id="cat-cards"></div>
+
+          <h2 style="margin-top:40px;">Use these sounds in Discord</h2>
+          <p>Discord has its own built-in soundboard, and every pad here has a download button for a reason: grab the MP3, add it to your server, and trigger it right inside voice chat. The whole thing takes about a minute.</p>
+          <p><a class="btn primary" href="#/how-to-discord">Read the 3-step Discord guide</a></p>
+        </div>
+      </section>
+
+      <!-- ================= DISCORD GUIDE ================= -->
+      <section class="view" id="view-guide">
+        <div class="prose">
+          <h1>How to add sounds to your Discord soundboard</h1>
+          <p>Discord lets server members trigger short sounds inside voice channels. Any sound on this board can join them: download it as an MP3 here, upload it in Discord, and it is ready to fire mid-game. No bots, no extra apps.</p>
+
+          <ol class="steps">
+            <li><strong>Download the sound as an MP3</strong>
+              Find the sound you want on the board, make sure the “Download as” switch in the toolbar is set to MP3, and tap the download button on the pad. The file is generated in your browser and saved to your device — most are well under Discord’s 512 KB upload limit.</li>
+            <li><strong>Open your server’s soundboard settings</strong>
+              In Discord, open the server you want to add the sound to, click the server name, and choose <strong>Server Settings → Soundboard</strong>. (You need the “Manage Expressions” permission, or be the server owner.) Click <strong>Upload Sound</strong>, pick the MP3 you just downloaded, give it a name and an emoji, and set its volume.</li>
+            <li><strong>Play it in a voice channel</strong>
+              Join any voice channel in that server, click the soundboard icon (the speaker with a music note, bottom-left of the call panel), and tap your new sound. Everyone in the channel hears it instantly.</li>
+          </ol>
+
+          <div class="callout">On a server you don’t manage? You can still use this board live: play sounds here while your mic is open, or route your browser audio through a virtual cable. The pads also respond to keyboard keys, so you can trigger them without alt-tabbing out of your game.</div>
+
+          <h2>Good to know</h2>
+          <ul>
+            <li><strong>File limits:</strong> Discord soundboard uploads must be MP3 or OGG, under 512 KB and at most 5 seconds long for the snappiest results. Short pads like the Vine Boom, Bruh and Ding fit perfectly.</li>
+            <li><strong>Boosted servers get more slots:</strong> every server starts with 8 custom sound slots; boosting unlocks up to 48.</li>
+            <li><strong>Longer sounds:</strong> a few pads here (applause, the school bell) run longer than 5 seconds. Trim them in any free audio editor before uploading, or use them live from this page instead.</li>
+            <li><strong>Your own clips:</strong> you can also upload your own audio file to this board with the “Add your sound” button and play it live in calls — no download needed.</li>
+          </ul>
+          <p><a class="btn primary" href="#/discord">Browse the Discord sounds</a></p>
+        </div>
+      </section>
+
+      <!-- ================= PRICING ================= -->
+      <section class="view" id="view-pricing">
+        <div class="prose">
+          <h1>Pricing — free, forever</h1>
+          <p>There is one plan and it costs nothing. Every sound, every download, every feature on this page is free, with no account and no trial clock. The site is supported by ads placed away from the pads, so they never interrupt a sound.</p>
+          <div class="price-card">
+            <div class="price">$0</div>
+            <p style="margin:6px 0 0;"><strong>Free — the only plan</strong></p>
+            <ul>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5 9.5 18 20 6.5"/></svg>All 56 sounds, unlimited plays</li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5 9.5 18 20 6.5"/></svg>MP3 and WAV download on every pad</li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5 9.5 18 20 6.5"/></svg>Keyboard shortcuts for hands-free triggering</li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5 9.5 18 20 6.5"/></svg>Upload your own sounds and play them as pads</li>
+              <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5 9.5 18 20 6.5"/></svg>No signup, no download, no watermark, no catch</li>
+            </ul>
+          </div>
+          <h2>Why is it free?</h2>
+          <p>The sounds are synthesized live in your browser with the Web Audio API — there is no audio server and no per-play cost, so there is nothing to charge you for. Ads cover the hosting. That’s the whole business model.</p>
+          <h2>Will there ever be a paid plan?</h2>
+          <p>There is no subscription and none is planned for the soundboard itself. If an optional one-time “remove ads” option is ever tested, everything that is free today stays free.</p>
+        </div>
+      </section>
+
+      <!-- ================= PRIVACY ================= -->
+      <section class="view" id="view-privacy">
+        <div class="prose">
+          <h1>Privacy policy</h1>
+          <p><strong>Last updated: November 27, 2026.</strong> This page explains, in plain language, what happens to your information when you use this soundboard.</p>
+          <h2>The short version</h2>
+          <p>There are no accounts, so we never ask for your name, email address or password. Sounds are generated inside your browser. Files you add with “Add your sound” never leave your device.</p>
+          <h2>What we don’t collect</h2>
+          <ul>
+            <li><strong>Your audio:</strong> uploaded clips are held in your browser’s memory for the current visit only. They are not uploaded, stored on a server, or listened to by anyone.</li>
+            <li><strong>Your identity:</strong> no sign-up forms, no profiles, no social logins.</li>
+            <li><strong>Your microphone:</strong> this site never requests microphone access. It only plays sound.</li>
+          </ul>
+          <h2>What may be collected</h2>
+          <ul>
+            <li><strong>Basic analytics:</strong> anonymous, aggregate page-view counts (such as which category pages are visited) used to decide which sounds to add next. These do not identify you personally.</li>
+            <li><strong>Advertising cookies:</strong> if ads are shown, advertising partners may set cookies to measure ad performance and limit how often you see the same ad. You can block or clear cookies in your browser settings at any time; the soundboard works the same either way.</li>
+          </ul>
+          <h2>Downloads</h2>
+          <p>MP3 and WAV files are rendered on your device by your browser and saved straight to your downloads folder. No copy is sent anywhere.</p>
+          <h2>Contact</h2>
+          <p>Questions about this policy? Use the <a href="#/contact">contact page</a>.</p>
+        </div>
+      </section>
+
+      <!-- ================= TERMS ================= -->
+      <section class="view" id="view-terms">
+        <div class="prose">
+          <h1>Terms of use</h1>
+          <p><strong>Last updated: November 27, 2026.</strong> By using this soundboard you agree to these terms.</p>
+          <h2>The service</h2>
+          <p>This site provides a free, browser-based soundboard. Sounds are provided “as is”, for personal entertainment, streaming, teaching and similar everyday use. We may add, change or remove sounds at any time.</p>
+          <h2>About the sounds</h2>
+          <ul>
+            <li>Every built-in sound is <strong>synthesized or originally created</strong> for this site. We do not host or distribute audio clips taken from movies, TV shows, songs or games.</li>
+            <li>You may download the sounds and use them in your own Discord servers, streams, videos and classrooms. Please don’t resell the sound files themselves or claim them as your own work.</li>
+            <li>Sounds you upload remain yours. You are responsible for having the right to use any file you add.</li>
+          </ul>
+          <h2>Acceptable use</h2>
+          <ul>
+            <li>Don’t use the sounds to harass people — a well-timed airhorn is comedy; fifty in a row at 3 a.m. is not.</li>
+            <li>Don’t attempt to disrupt the site or misuse it in ways that break the law where you live.</li>
+          </ul>
+          <h2>Copyright concerns (DMCA)</h2>
+          <p>We take copyright seriously and only publish synthesized or original audio. If you believe any content on this site infringes your copyright, contact us through the <a href="#/contact">contact page</a> with the sound’s name and your claim, and we will review and remove confirmed infringing material within 48 hours.</p>
+          <h2>Liability</h2>
+          <p>The site is provided without warranties of any kind. Watch your volume — we are not responsible for startled coworkers, woken babies, or hearing-test results of any kind.</p>
+        </div>
+      </section>
+
+      <!-- ================= CONTACT ================= -->
+      <section class="view" id="view-contact">
+        <div class="prose">
+          <h1>Contact</h1>
+          <p>Request a sound, report a broken pad, suggest a category, or send a copyright notice — this form opens your email app with everything filled in, so nothing is sent until you press send yourself.</p>
+          <form class="contact" id="contact-form">
+            <label>Topic
+              <select id="c-topic">
+                <option>Request a sound</option>
+                <option>Report a problem</option>
+                <option>Submit my own sound</option>
+                <option>Copyright / DMCA notice</option>
+                <option>Something else</option>
+              </select>
+            </label>
+            <label>Your email (so we can reply)
+              <input id="c-email" type="email" placeholder="you@example.com" autocomplete="email" />
+            </label>
+            <label>Message
+              <textarea id="c-msg" placeholder="Tell us which sound you’re after, or what went wrong…"></textarea>
+            </label>
+            <div>
+              <button class="btn primary" type="submit">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+                Open in my email app
+              </button>
+            </div>
+          </form>
+          <h2>Sound submissions</h2>
+          <p>Recorded something great yourself? We add new original and public-domain sounds regularly. Send a short description through the form above (pick “Submit my own sound”) and we’ll reply with where to send the file. Please only submit audio you created or that is free of copyright restrictions — no movie or TV clips.</p>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="footer-in">
+        <nav aria-label="Footer">
+          <a href="#/">All sounds</a>
+          <a href="#/funny">Funny</a>
+          <a href="#/meme">Meme</a>
+          <a href="#/discord">Discord</a>
+          <a href="#/gaming">Gaming</a>
+          <a href="#/classroom">Classroom</a>
+          <a href="#/horror">Horror</a>
+          <a href="#/how-to-discord">Discord guide</a>
+          <a href="#/pricing">Pricing</a>
+          <a href="#/privacy">Privacy</a>
+          <a href="#/terms">Terms</a>
+          <a href="#/contact">Contact</a>
+        </nav>
+        <p class="fine">All sounds are synthesized in your browser or originally created — no movie or TV audio clips. Free forever, supported by ads.</p>
+      </div>
+    </footer>
+
+    <div id="toast" role="status" aria-live="polite"></div>
+
+    <script>
+    /* ============================================================
+       Sound engine — every sound is synthesized live with the
+       Web Audio API. No audio files, nothing copyrighted.
+       Each play function receives (ctx, out, H) and works with
+       both a live AudioContext and an OfflineAudioContext,
+       which is how downloads are rendered.
+       ============================================================ */
+    function makeHelpers() {
+      function noiseBuf(c) {
+        if (c._nb) return c._nb;
+        var len = c.sampleRate * 2, b = c.createBuffer(1, len, c.sampleRate), d = b.getChannelData(0), i;
+        for (i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+        c._nb = b; return b;
+      }
+      return {
+        tone: function (c, o, p) {
+          var t0 = c.currentTime + (p.at || 0), osc = c.createOscillator(), g = c.createGain(), v = (p.vol == null ? 0.5 : p.vol);
+          osc.type = p.type || 'sine';
+          osc.frequency.setValueAtTime(Math.max(p.f || 440, 1), t0);
+          if (p.f2) {
+            if (p.curve === 'lin') osc.frequency.linearRampToValueAtTime(Math.max(p.f2, 1), t0 + p.dur);
+            else osc.frequency.exponentialRampToValueAtTime(Math.max(p.f2, 1), t0 + p.dur);
+          }
+          g.gain.setValueAtTime(0.0001, t0);
+          g.gain.exponentialRampToValueAtTime(Math.max(v, 0.0011), t0 + (p.a || 0.008));
+          g.gain.exponentialRampToValueAtTime(0.0001, t0 + p.dur);
+          osc.connect(g); g.connect(o); osc.start(t0); osc.stop(t0 + p.dur + 0.05);
+          return osc;
+        },
+        noise: function (c, o, p) {
+          var t0 = c.currentTime + (p.at || 0), src = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(), v = (p.vol == null ? 0.4 : p.vol);
+          src.buffer = noiseBuf(c); src.loop = true;
+          f.type = p.ft || 'bandpass'; f.frequency.setValueAtTime(p.f || 1000, t0);
+          if (p.f2) f.frequency.exponentialRampToValueAtTime(Math.max(p.f2, 10), t0 + p.dur);
+          f.Q.value = p.q || 0.9;
+          g.gain.setValueAtTime(0.0001, t0);
+          g.gain.exponentialRampToValueAtTime(Math.max(v, 0.0011), t0 + (p.a || 0.01));
+          g.gain.exponentialRampToValueAtTime(0.0001, t0 + p.dur);
+          src.connect(f); f.connect(g); g.connect(o); src.start(t0); src.stop(t0 + p.dur + 0.05);
+          return src;
+        }
+      };
+    }
+    var H = makeHelpers();
+    function T(c, o, p) { return H.tone(c, o, p); }
+    function N(c, o, p) { return H.noise(c, o, p); }
+
+    /* ---------------- Sound catalog (56 sounds) ---------------- */
+    var SOUNDS = [
+      /* ----- MEME ----- */
+      { id: 'airhorn', name: 'Airhorn', cat: 'meme', dur: 1.5, tags: 'mlg horn blast loud', play: function (c, o) {
+        [0, 0.62].forEach(function (at) {
+          T(c, o, { f: 466, f2: 440, type: 'sawtooth', at: at, dur: 0.52, vol: 0.42 });
+          T(c, o, { f: 932, f2: 880, type: 'sawtooth', at: at, dur: 0.52, vol: 0.2 });
+          T(c, o, { f: 233, type: 'square', at: at, dur: 0.52, vol: 0.16 });
+        });
+      } },
+      { id: 'vine-boom', name: 'Vine Boom', cat: 'meme', dur: 1.7, tags: 'boom bass deep shock reveal', play: function (c, o) {
+        T(c, o, { f: 165, f2: 36, at: 0, dur: 1.5, vol: 0.95 });
+        T(c, o, { f: 55, at: 0, dur: 1.5, vol: 0.5 });
+        N(c, o, { at: 0, dur: 0.4, vol: 0.22, ft: 'lowpass', f: 320 });
+      } },
+      { id: 'bruh', name: 'Bruh', cat: 'meme', dur: 0.8, tags: 'bruh moment fail deadpan', play: function (c, o) {
+        T(c, o, { f: 175, f2: 82, type: 'sawtooth', at: 0, dur: 0.6, vol: 0.45 });
+        T(c, o, { f: 88, f2: 48, type: 'square', at: 0, dur: 0.6, vol: 0.25 });
+      } },
+      { id: 'sad-trombone', name: 'Sad Trombone', cat: 'meme', dur: 3.6, tags: 'wah wah fail womp sad trombone', play: function (c, o) {
+        var notes = [233, 220, 208, 196], i;
+        for (i = 0; i < 3; i++) {
+          T(c, o, { f: notes[i], f2: notes[i] * 0.93, type: 'sawtooth', at: i * 0.55, dur: 0.5, vol: 0.34 });
+          T(c, o, { f: notes[i] / 2, type: 'triangle', at: i * 0.55, dur: 0.5, vol: 0.2 });
+        }
+        T(c, o, { f: 196, f2: 150, type: 'sawtooth', at: 1.65, dur: 1.7, vol: 0.36 });
+        T(c, o, { f: 98, f2: 75, type: 'triangle', at: 1.65, dur: 1.7, vol: 0.2 });
+      } },
+      { id: 'record-scratch', name: 'Record Scratch', cat: 'meme', dur: 1.2, tags: 'scratch dj freeze rewind vinyl', play: function (c, o) {
+        var i; for (i = 0; i < 6; i++) {
+          N(c, o, { at: i * 0.14, dur: 0.11, vol: 0.5, f: i % 2 ? 2400 : 900, f2: i % 2 ? 900 : 2400, q: 5 });
+        }
+      } },
+      { id: 'fart', name: 'Fart', cat: 'meme', dur: 1.0, tags: 'fart funny gross prank toot', play: function (c, o) {
+        var i; for (i = 0; i < 8; i++) {
+          T(c, o, { f: 65 + ((i * 37) % 45), f2: 45, type: 'sawtooth', at: i * 0.095, dur: 0.11, vol: 0.5 });
+        }
+        N(c, o, { at: 0, dur: 0.8, vol: 0.2, ft: 'lowpass', f: 380 });
+      } },
+      { id: 'boing', name: 'Cartoon Boing', cat: 'meme', dur: 0.9, tags: 'boing spring cartoon bounce', play: function (c, o) {
+        T(c, o, { f: 140, f2: 720, at: 0, dur: 0.32, vol: 0.55 });
+        T(c, o, { f: 720, f2: 180, at: 0.32, dur: 0.45, vol: 0.5 });
+      } },
+      { id: 'dun-dun', name: 'Dun Dun Duuun', cat: 'meme', dur: 1.9, tags: 'dramatic dun dun duuun shock sting', play: function (c, o) {
+        T(c, o, { f: 98, type: 'triangle', at: 0, dur: 0.38, vol: 0.7 });
+        T(c, o, { f: 98, type: 'triangle', at: 0.45, dur: 0.38, vol: 0.7 });
+        T(c, o, { f: 65, f2: 38, type: 'triangle', at: 0.9, dur: 0.95, vol: 0.85 });
+        N(c, o, { at: 0.9, dur: 0.5, vol: 0.2, ft: 'lowpass', f: 300 });
+      } },
+      { id: 'plot-twist', name: 'Plot Twist Sting', cat: 'meme', dur: 1.3, tags: 'sting drama suspense hit', play: function (c, o) {
+        [0, 0.16, 0.32].forEach(function (at) {
+          T(c, o, { f: 233, type: 'sawtooth', at: at, dur: 0.13, vol: 0.3 });
+          T(c, o, { f: 277, type: 'sawtooth', at: at, dur: 0.13, vol: 0.3 });
+        });
+        T(c, o, { f: 233, type: 'sawtooth', at: 0.55, dur: 0.65, vol: 0.32 });
+        T(c, o, { f: 277, type: 'sawtooth', at: 0.55, dur: 0.65, vol: 0.32 });
+      } },
+      { id: 'bass-drop', name: 'Bass Drop', cat: 'meme', dur: 1.8, tags: 'edm drop bass wub dubstep', play: function (c, o) {
+        N(c, o, { at: 0, dur: 0.5, vol: 0.16, ft: 'highpass', f: 400, f2: 4200 });
+        T(c, o, { f: 320, f2: 38, at: 0.5, dur: 1.2, vol: 0.95 });
+        T(c, o, { f: 160, f2: 40, type: 'square', at: 0.5, dur: 0.7, vol: 0.25 });
+      } },
+
+      /* ----- FUNNY ----- */
+      { id: 'applause', name: 'Applause', cat: 'funny', dur: 3.0, tags: 'clap applause crowd cheering ovation', play: function (c, o) {
+        var i; for (i = 0; i < 52; i++) {
+          N(c, o, { at: Math.random() * 2.5, dur: 0.05 + Math.random() * 0.05, vol: 0.13 + Math.random() * 0.17, f: 1100 + Math.random() * 1600, q: 1.2 });
+        }
+      } },
+      { id: 'laugh', name: 'Laugh Track', cat: 'funny', dur: 2.4, tags: 'laugh haha laughing funny sitcom', play: function (c, o) {
+        var times = [0, 0.27, 0.54, 0.81, 1.15], i;
+        for (i = 0; i < times.length; i++) {
+          var f = 520 - i * 28, d = i === 4 ? 0.5 : 0.19;
+          T(c, o, { f: f, f2: f * 0.6, type: 'sawtooth', at: times[i], dur: d, vol: 0.3 });
+          T(c, o, { f: f / 2, f2: f * 0.32, type: 'triangle', at: times[i], dur: d, vol: 0.22 });
+        }
+      } },
+      { id: 'crickets', name: 'Crickets', cat: 'funny', dur: 2.8, tags: 'crickets silence awkward joke bombed', play: function (c, o) {
+        var g, i; for (g = 0; g < 4; g++) for (i = 0; i < 4; i++) {
+          T(c, o, { f: 4200, at: g * 0.68 + i * 0.075, dur: 0.05, vol: 0.1 });
+        }
+      } },
+      { id: 'drumroll', name: 'Drumroll', cat: 'funny', dur: 2.4, tags: 'drumroll suspense announcement reveal', play: function (c, o) {
+        var t = 0, gap = 0.1;
+        while (t < 1.7) { N(c, o, { at: t, dur: 0.03, vol: 0.3, f: 1700, q: 1 }); t += gap; gap = Math.max(0.022, gap * 0.88); }
+        N(c, o, { at: 1.85, dur: 0.55, vol: 0.32, ft: 'highpass', f: 5200 });
+        T(c, o, { f: 523, type: 'triangle', at: 1.85, dur: 0.4, vol: 0.3 });
+      } },
+      { id: 'rimshot', name: 'Rimshot', cat: 'funny', dur: 1.0, tags: 'rimshot ba dum tss joke drum', play: function (c, o) {
+        N(c, o, { at: 0, dur: 0.05, vol: 0.55, f: 1800, q: 1 });
+        N(c, o, { at: 0.18, dur: 0.05, vol: 0.55, f: 1800, q: 1 });
+        N(c, o, { at: 0.37, dur: 0.55, vol: 0.3, ft: 'highpass', f: 6000 });
+        T(c, o, { f: 5200, at: 0.37, dur: 0.4, vol: 0.07 });
+      } },
+      { id: 'slide-whistle', name: 'Slide Whistle', cat: 'funny', dur: 1.5, tags: 'slide whistle cartoon fall up down', play: function (c, o) {
+        T(c, o, { f: 600, f2: 1450, at: 0, dur: 0.6, vol: 0.4, curve: 'lin' });
+        T(c, o, { f: 1450, f2: 480, at: 0.62, dur: 0.75, vol: 0.4, curve: 'lin' });
+      } },
+      { id: 'party-horn', name: 'Party Horn', cat: 'funny', dur: 1.2, tags: 'party horn celebration birthday kazoo', play: function (c, o) {
+        T(c, o, { f: 290, f2: 540, type: 'sawtooth', at: 0, dur: 0.95, vol: 0.36 });
+        T(c, o, { f: 145, f2: 270, type: 'square', at: 0, dur: 0.95, vol: 0.18 });
+        N(c, o, { at: 0, dur: 0.9, vol: 0.08, f: 900, q: 2 });
+      } },
+      { id: 'duck-squeak', name: 'Rubber Duck', cat: 'funny', dur: 0.6, tags: 'duck squeak rubber toy bath', play: function (c, o) {
+        T(c, o, { f: 880, f2: 1450, at: 0, dur: 0.13, vol: 0.4 });
+        T(c, o, { f: 880, f2: 1450, at: 0.22, dur: 0.16, vol: 0.42 });
+      } },
+      { id: 'clown-horn', name: 'Clown Horn', cat: 'funny', dur: 1.0, tags: 'clown horn honk circus awooga', play: function (c, o) {
+        T(c, o, { f: 370, type: 'square', at: 0, dur: 0.18, vol: 0.32 });
+        T(c, o, { f: 740, type: 'sawtooth', at: 0, dur: 0.18, vol: 0.14 });
+        T(c, o, { f: 330, type: 'square', at: 0.3, dur: 0.34, vol: 0.34 });
+        T(c, o, { f: 660, type: 'sawtooth', at: 0.3, dur: 0.34, vol: 0.15 });
+      } },
+      { id: 'bubble-pop', name: 'Bubble Pop', cat: 'funny', dur: 0.35, tags: 'pop bubble click blip', play: function (c, o) {
+        T(c, o, { f: 380, f2: 950, at: 0, dur: 0.09, vol: 0.6 });
+        N(c, o, { at: 0, dur: 0.05, vol: 0.2, ft: 'highpass', f: 2500 });
+      } },
+
+      /* ----- DISCORD ----- */
+      { id: 'ping', name: 'Notification Ping', cat: 'discord', dur: 0.8, tags: 'ping notification discord alert ding message', play: function (c, o) {
+        T(c, o, { f: 880, type: 'triangle', at: 0, dur: 0.14, vol: 0.5 });
+        T(c, o, { f: 1318, type: 'triangle', at: 0.11, dur: 0.4, vol: 0.5 });
+        T(c, o, { f: 2637, at: 0.11, dur: 0.25, vol: 0.12 });
+      } },
+      { id: 'message-pop', name: 'Message Pop', cat: 'discord', dur: 0.4, tags: 'message pop dm notification chat', play: function (c, o) {
+        T(c, o, { f: 520, f2: 940, at: 0, dur: 0.08, vol: 0.5 });
+        T(c, o, { f: 940, f2: 700, at: 0.08, dur: 0.16, vol: 0.35 });
+      } },
+      { id: 'voice-join', name: 'Voice Join', cat: 'discord', dur: 0.9, tags: 'join voice channel user joined hello', play: function (c, o) {
+        T(c, o, { f: 659, type: 'triangle', at: 0, dur: 0.22, vol: 0.45 });
+        T(c, o, { f: 988, type: 'triangle', at: 0.16, dur: 0.4, vol: 0.45 });
+      } },
+      { id: 'voice-leave', name: 'Voice Leave', cat: 'discord', dur: 0.9, tags: 'leave voice channel user left bye disconnect', play: function (c, o) {
+        T(c, o, { f: 988, type: 'triangle', at: 0, dur: 0.22, vol: 0.45 });
+        T(c, o, { f: 659, type: 'triangle', at: 0.16, dur: 0.4, vol: 0.45 });
+      } },
+      { id: 'mute-blip', name: 'Mute Toggle', cat: 'discord', dur: 0.45, tags: 'mute unmute mic toggle blip', play: function (c, o) {
+        T(c, o, { f: 196, type: 'square', at: 0, dur: 0.14, vol: 0.3 });
+        N(c, o, { at: 0, dur: 0.03, vol: 0.25, ft: 'highpass', f: 3000 });
+      } },
+      { id: 'call-ring', name: 'Incoming Call', cat: 'discord', dur: 3.4, tags: 'ring ringtone call incoming phone', play: function (c, o) {
+        [0, 1.7].forEach(function (at) {
+          T(c, o, { f: 440, at: at, dur: 0.95, vol: 0.16 });
+          T(c, o, { f: 480, at: at, dur: 0.95, vol: 0.16 });
+        });
+      } },
+      { id: 'typing', name: 'Typing Clicks', cat: 'discord', dur: 1.7, tags: 'typing keyboard clicks chat writing', play: function (c, o) {
+        var times = [0, 0.14, 0.31, 0.44, 0.62, 0.75, 0.95, 1.1, 1.28, 1.45], i;
+        for (i = 0; i < times.length; i++) N(c, o, { at: times[i], dur: 0.025, vol: 0.28, ft: 'highpass', f: 2800 });
+      } },
+      { id: 'ping-spam', name: 'Ping Spam', cat: 'discord', dur: 1.6, tags: 'ping spam everyone annoying notifications troll', play: function (c, o) {
+        var i; for (i = 0; i < 6; i++) {
+          T(c, o, { f: 880, type: 'triangle', at: i * 0.24, dur: 0.1, vol: 0.42 });
+          T(c, o, { f: 1318, type: 'triangle', at: i * 0.24 + 0.08, dur: 0.16, vol: 0.42 });
+        }
+      } },
+      { id: 'stream-start', name: 'Stream Start', cat: 'discord', dur: 1.3, tags: 'stream go live start chime twitch', play: function (c, o) {
+        [523, 659, 784, 1047].forEach(function (f, i) {
+          T(c, o, { f: f, type: 'triangle', at: i * 0.13, dur: 0.45, vol: 0.4 });
+        });
+      } },
+      { id: 'disconnect', name: 'Disconnect', cat: 'discord', dur: 1.0, tags: 'disconnect dropped call error offline', play: function (c, o) {
+        T(c, o, { f: 620, f2: 140, type: 'square', at: 0, dur: 0.7, vol: 0.26 });
+        N(c, o, { at: 0.55, dur: 0.2, vol: 0.3, ft: 'lowpass', f: 400 });
+      } },
+
+      /* ----- GAMING ----- */
+      { id: 'coin', name: 'Coin Collect', cat: 'gaming', dur: 0.55, tags: 'coin collect pickup money game item', play: function (c, o) {
+        T(c, o, { f: 988, type: 'square', at: 0, dur: 0.08, vol: 0.3 });
+        T(c, o, { f: 1319, type: 'square', at: 0.08, dur: 0.38, vol: 0.3 });
+      } },
+      { id: 'power-up', name: 'Power Up', cat: 'gaming', dur: 1.0, tags: 'power up powerup item upgrade game', play: function (c, o) {
+        [523, 659, 784, 1047, 1319].forEach(function (f, i) {
+          T(c, o, { f: f, type: 'square', at: i * 0.09, dur: 0.3, vol: 0.26 });
+        });
+      } },
+      { id: 'game-over', name: 'Game Over', cat: 'gaming', dur: 1.9, tags: 'game over lose died fail retro', play: function (c, o) {
+        [392, 370, 349, 311].forEach(function (f, i) {
+          T(c, o, { f: f, f2: i === 3 ? f * 0.85 : f, type: 'triangle', at: i * 0.32, dur: i === 3 ? 0.7 : 0.3, vol: 0.45 });
+        });
+      } },
+      { id: 'victory', name: 'Victory Fanfare', cat: 'gaming', dur: 1.7, tags: 'victory win fanfare triumph level complete', play: function (c, o) {
+        var seq = [[523, 0], [523, 0.16], [523, 0.32], [659, 0.48], [784, 0.72], [659, 0.96], [784, 1.12]];
+        seq.forEach(function (n) { T(c, o, { f: n[0], type: 'square', at: n[1], dur: n[1] >= 1.12 ? 0.55 : 0.2, vol: 0.27 }); });
+      } },
+      { id: 'laser', name: 'Laser Zap', cat: 'gaming', dur: 0.45, tags: 'laser zap pew shoot sci-fi blaster', play: function (c, o) {
+        T(c, o, { f: 1650, f2: 110, type: 'sawtooth', at: 0, dur: 0.32, vol: 0.38 });
+      } },
+      { id: 'explosion', name: 'Explosion', cat: 'gaming', dur: 1.3, tags: 'explosion boom bomb blast bang', play: function (c, o) {
+        N(c, o, { at: 0, dur: 1.15, vol: 0.85, ft: 'lowpass', f: 950, f2: 90 });
+        T(c, o, { f: 120, f2: 28, at: 0, dur: 1.05, vol: 0.8 });
+      } },
+      { id: 'jump', name: 'Jump', cat: 'gaming', dur: 0.4, tags: 'jump boing platformer hop game', play: function (c, o) {
+        T(c, o, { f: 210, f2: 720, type: 'square', at: 0, dur: 0.3, vol: 0.3, curve: 'lin' });
+      } },
+      { id: 'damage-hit', name: 'Damage Hit', cat: 'gaming', dur: 0.35, tags: 'hit damage hurt ouch punch game', play: function (c, o) {
+        N(c, o, { at: 0, dur: 0.14, vol: 0.6, f: 300, q: 0.7 });
+        T(c, o, { f: 150, f2: 55, at: 0, dur: 0.22, vol: 0.7 });
+      } },
+      { id: 'level-up', name: 'Level Up', cat: 'gaming', dur: 1.2, tags: 'level up achievement unlock reward rpg', play: function (c, o) {
+        [523, 587, 659, 784, 880, 1047].forEach(function (f, i) {
+          T(c, o, { f: f, type: 'triangle', at: i * 0.1, dur: 0.4, vol: 0.4 });
+        });
+      } },
+      { id: 'countdown', name: 'Countdown Beeps', cat: 'gaming', dur: 2.7, tags: 'countdown beeps race start timer 3 2 1 go', play: function (c, o) {
+        [0, 0.62, 1.24].forEach(function (at) { T(c, o, { f: 880, at: at, dur: 0.16, vol: 0.5 }); });
+        T(c, o, { f: 1318, at: 1.86, dur: 0.72, vol: 0.55 });
+      } },
+
+      /* ----- CLASSROOM ----- */
+      { id: 'ding', name: 'Correct Ding', cat: 'classroom', dur: 1.1, tags: 'ding correct right answer quiz bell', play: function (c, o) {
+        T(c, o, { f: 1568, at: 0, dur: 0.95, vol: 0.45 });
+        T(c, o, { f: 2093, at: 0, dur: 0.6, vol: 0.16 });
+        T(c, o, { f: 2637, at: 0, dur: 0.35, vol: 0.08 });
+      } },
+      { id: 'buzzer', name: 'Wrong Buzzer', cat: 'classroom', dur: 1.1, tags: 'buzzer wrong answer error game show quiz', play: function (c, o) {
+        T(c, o, { f: 138, type: 'square', at: 0, dur: 0.95, vol: 0.42 });
+        T(c, o, { f: 146, type: 'sawtooth', at: 0, dur: 0.95, vol: 0.3 });
+      } },
+      { id: 'school-bell', name: 'School Bell', cat: 'classroom', dur: 2.5, tags: 'school bell ring class dismissed lesson', play: function (c, o) {
+        var i; for (i = 0; i < 6; i++) {
+          T(c, o, { f: 1244, at: i * 0.36, dur: 0.3, vol: 0.38 });
+          T(c, o, { f: 1866, at: i * 0.36, dur: 0.2, vol: 0.14 });
+        }
+      } },
+      { id: 'doorbell', name: 'Doorbell', cat: 'classroom', dur: 1.5, tags: 'doorbell ding dong door visitor home', play: function (c, o) {
+        T(c, o, { f: 659, at: 0, dur: 0.55, vol: 0.45 });
+        T(c, o, { f: 1318, at: 0, dur: 0.3, vol: 0.12 });
+        T(c, o, { f: 523, at: 0.45, dur: 0.9, vol: 0.45 });
+        T(c, o, { f: 1047, at: 0.45, dur: 0.45, vol: 0.12 });
+      } },
+      { id: 'alarm-clock', name: 'Alarm Clock', cat: 'classroom', dur: 1.7, tags: 'alarm clock beeping wake up timer alert', play: function (c, o) {
+        var i; for (i = 0; i < 6; i++) T(c, o, { f: 1047, type: 'square', at: i * 0.26, dur: 0.17, vol: 0.3 });
+      } },
+      { id: 'attention-chime', name: 'Attention Chime', cat: 'classroom', dur: 1.5, tags: 'attention chime teacher quiet please listen', play: function (c, o) {
+        [784, 988, 1175].forEach(function (f, i) {
+          T(c, o, { f: f, type: 'triangle', at: i * 0.26, dur: 0.55, vol: 0.4 });
+        });
+      } },
+      { id: 'quiz-winner', name: 'Quiz Winner', cat: 'classroom', dur: 1.6, tags: 'winner quiz correct jingle prize champion', play: function (c, o) {
+        [523, 659, 784, 1047].forEach(function (f, i) {
+          T(c, o, { f: f, type: 'triangle', at: i * 0.14, dur: 0.4, vol: 0.42 });
+        });
+        T(c, o, { f: 1319, type: 'triangle', at: 0.58, dur: 0.7, vol: 0.4 });
+      } },
+      { id: 'chalk-squeak', name: 'Chalk Squeak', cat: 'classroom', dur: 0.8, tags: 'chalk squeak blackboard nails scratch teacher', play: function (c, o) {
+        N(c, o, { at: 0, dur: 0.55, vol: 0.16, f: 2700, f2: 3700, q: 11 });
+        T(c, o, { f: 3100, f2: 3500, at: 0, dur: 0.5, vol: 0.05, curve: 'lin' });
+      } },
+
+      /* ----- HORROR ----- */
+      { id: 'thunder', name: 'Thunder Crack', cat: 'horror', dur: 3.0, tags: 'thunder storm lightning rain scary weather', play: function (c, o) {
+        N(c, o, { at: 0, dur: 0.16, vol: 0.8, ft: 'highpass', f: 1800 });
+        N(c, o, { at: 0.08, dur: 2.5, vol: 0.65, ft: 'lowpass', f: 170, a: 0.3 });
+        T(c, o, { f: 54, at: 0.08, dur: 2.2, vol: 0.4, a: 0.3 });
+      } },
+      { id: 'synth-scream', name: 'Synth Scream', cat: 'horror', dur: 1.5, tags: 'scream scary shriek horror yell', play: function (c, o) {
+        T(c, o, { f: 1250, f2: 280, type: 'sawtooth', at: 0, dur: 1.25, vol: 0.3 });
+        T(c, o, { f: 1330, f2: 320, type: 'sawtooth', at: 0, dur: 1.25, vol: 0.22 });
+        N(c, o, { at: 0, dur: 1.1, vol: 0.14, f: 1600, f2: 480, q: 3 });
+      } },
+      { id: 'heartbeat', name: 'Heartbeat', cat: 'horror', dur: 2.3, tags: 'heartbeat heart pulse tense suspense body', play: function (c, o) {
+        [0, 1.05].forEach(function (at) {
+          T(c, o, { f: 64, at: at, dur: 0.2, vol: 0.95, a: 0.015 });
+          T(c, o, { f: 54, at: at + 0.24, dur: 0.17, vol: 0.75, a: 0.015 });
+        });
+      } },
+      { id: 'creaky-door', name: 'Creaky Door', cat: 'horror', dur: 1.9, tags: 'creaky door haunted house old hinge scary', play: function (c, o) {
+        var steps = [0, 0.22, 0.5, 0.85, 1.2], freqs = [95, 130, 105, 155, 120], i;
+        for (i = 0; i < steps.length; i++) {
+          T(c, o, { f: freqs[i], f2: freqs[i] * 1.25, type: 'sawtooth', at: steps[i], dur: 0.3, vol: 0.2 });
+          N(c, o, { at: steps[i], dur: 0.28, vol: 0.1, f: 750, q: 8 });
+        }
+      } },
+      { id: 'evil-laugh', name: 'Evil Laugh', cat: 'horror', dur: 2.7, tags: 'evil laugh villain muahaha witch halloween', play: function (c, o) {
+        var times = [0, 0.42, 0.84], i;
+        for (i = 0; i < times.length; i++) {
+          T(c, o, { f: 165, f2: 105, type: 'sawtooth', at: times[i], dur: 0.32, vol: 0.42 });
+        }
+        T(c, o, { f: 150, f2: 62, type: 'sawtooth', at: 1.32, dur: 1.15, vol: 0.46 });
+      } },
+      { id: 'jumpscare', name: 'Jumpscare Sting', cat: 'horror', dur: 1.0, tags: 'jumpscare scare sting sudden horror loud', play: function (c, o) {
+        T(c, o, { f: 1108, type: 'sawtooth', at: 0, dur: 0.8, vol: 0.34, a: 0.003 });
+        T(c, o, { f: 1175, type: 'sawtooth', at: 0, dur: 0.8, vol: 0.34, a: 0.003 });
+        T(c, o, { f: 220, type: 'sawtooth', at: 0, dur: 0.8, vol: 0.3, a: 0.003 });
+        N(c, o, { at: 0, dur: 0.5, vol: 0.4, ft: 'highpass', f: 3000, a: 0.003 });
+      } },
+      { id: 'ghost-wail', name: 'Ghost Wail', cat: 'horror', dur: 2.5, tags: 'ghost wail spirit haunted spooky moan', play: function (c, o) {
+        T(c, o, { f: 580, f2: 920, at: 0, dur: 1.1, vol: 0.34, a: 0.25 });
+        T(c, o, { f: 920, f2: 430, at: 1.1, dur: 1.25, vol: 0.34 });
+        T(c, o, { f: 1160, f2: 860, at: 0, dur: 2.3, vol: 0.07, a: 0.4 });
+      } },
+      { id: 'bell-toll', name: 'Ominous Bell Toll', cat: 'horror', dur: 3.0, tags: 'bell toll church ominous doom midnight clock', play: function (c, o) {
+        [[0, 0.55], [1.45, 0.4]].forEach(function (s) {
+          T(c, o, { f: 98, at: s[0], dur: 1.4, vol: s[1] });
+          T(c, o, { f: 147, at: s[0], dur: 1.0, vol: s[1] * 0.5 });
+          T(c, o, { f: 196, at: s[0], dur: 0.7, vol: s[1] * 0.32 });
+          T(c, o, { f: 294, at: s[0], dur: 0.4, vol: s[1] * 0.18 });
+        });
+      } }
+    ];
+    </script>
+
+    <script>
+    /* ============================================================
+       Board UI, routing, playback, downloads, uploads
+       ============================================================ */
+    var CATS = [
+      { id: 'all', label: 'All Sounds' },
+      { id: 'meme', label: 'Meme' },
+      { id: 'funny', label: 'Funny' },
+      { id: 'discord', label: 'Discord' },
+      { id: 'gaming', label: 'Gaming' },
+      { id: 'classroom', label: 'Classroom' },
+      { id: 'horror', label: 'Horror' },
+      { id: 'mine', label: 'My Sounds' }
+    ];
+    var CAT_INFO = {
+      all: null,
+      meme: { title: 'Meme sounds', blurb: '<strong>The internet’s greatest hits, one tap each.</strong> Vine Boom, Airhorn, Bruh, Sad Trombone — the sounds that power Discord calls, group chats and reaction videos. Every one is synthesized fresh in your browser, and every one downloads as a clean MP3.' },
+      funny: { title: 'Funny sounds', blurb: '<strong>Comedy timing, on demand.</strong> Applause for the wins, crickets for the jokes that don’t land, and a rimshot for everything in between. Built for streamers, teachers and anyone who hosts game night.' },
+      discord: { title: 'Discord sounds', blurb: '<strong>Made for voice channels.</strong> Pings, pops, join and leave chimes — plus every pad downloads as an MP3 sized for Discord’s own soundboard. Follow the <a href="#/how-to-discord">3-step import guide</a> and your sounds live inside Discord itself.' },
+      gaming: { title: 'Gaming sounds', blurb: '<strong>Arcade energy for streams and sessions.</strong> Coins, power-ups, lasers, explosions and a proper race countdown — trigger them from your keyboard without leaving your game.' },
+      classroom: { title: 'Classroom sounds', blurb: '<strong>Quiz-night essentials for teachers.</strong> A bright ding for right answers, an unmistakable buzzer for wrong ones, a school bell and a countdown — all classroom-safe, all free, no app for students to install.' },
+      horror: { title: 'Horror sounds', blurb: '<strong>Set the scene — if you dare.</strong> Thunder, heartbeats, creaky doors and a jumpscare sting for Halloween parties, haunted houses and spooky storytelling. Headphone users: you have been warned.' },
+      mine: { title: 'My sounds', blurb: '<strong>Your own clips, as pads.</strong> Files you add stay in this browser on this device and are never uploaded anywhere. They are kept for this visit — add them again next time you come back.' }
+    };
+    var PAD_COLORS = ['var(--pad-1)', 'var(--pad-2)', 'var(--pad-3)', 'var(--pad-4)', 'var(--pad-5)', 'var(--pad-6)', 'var(--pad-7)', 'var(--pad-8)'];
+    var KEYS = '1234567890qwertyuiopasdfghjklzxcvbnm';
+
+    var state = { cat: 'all', query: '', format: 'mp3', overlap: true, view: 'board' };
+    var mySounds = [];
+    var uploadSeq = 0;
+
+    var grid = document.getElementById('grid');
+    var tabsEl = document.getElementById('tabs');
+    var emptyEl = document.getElementById('empty');
+    var resultLine = document.getElementById('result-line');
+    var searchEl = document.getElementById('search');
+    var toastEl = document.getElementById('toast');
+    var toastTimer = null;
+
+    function toast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, 2600);
+    }
+    function esc(s) {
+      return s.replace(/[&<>"']/g, function (ch) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]; });
+    }
+    function catLabel(id) {
+      for (var i = 0; i < CATS.length; i++) if (CATS[i].id === id) return CATS[i].label;
+      return id;
+    }
+    function allSounds() { return SOUNDS.concat(mySounds); }
+    function visibleSounds() {
+      var q = state.query.trim().toLowerCase();
+      return allSounds().filter(function (s) {
+        if (state.cat !== 'all' && s.cat !== state.cat) return false;
+        if (!q) return true;
+        return (s.name + ' ' + (s.tags || '') + ' ' + catLabel(s.cat)).toLowerCase().indexOf(q) !== -1;
+      });
+    }
+
+    /* ---------- audio playback ---------- */
+    var actx = null, master = null;
+    var playingTimers = {};
+    var liveAudios = [];
+    function ensureCtx() {
+      if (!actx) {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        actx = new AC();
+        master = actx.createGain();
+        master.gain.value = document.getElementById('volume').value / 100;
+        master.connect(actx.destination);
+      }
+      if (actx.state === 'suspended') actx.resume();
+      return actx;
+    }
+    function stopAll() {
+      if (actx && master) {
+        master.disconnect();
+        master = actx.createGain();
+        master.gain.value = document.getElementById('volume').value / 100;
+        master.connect(actx.destination);
+      }
+      liveAudios.forEach(function (a) { try { a.pause(); a.currentTime = 0; } catch (e) {} });
+      liveAudios = [];
+      Object.keys(playingTimers).forEach(function (k) { clearTimeout(playingTimers[k]); });
+      playingTimers = {};
+      var pads = grid.querySelectorAll('.pad.playing');
+      for (var i = 0; i < pads.length; i++) pads[i].classList.remove('playing');
+    }
+    function playSound(sound, padEl) {
+      if (!state.overlap) stopAll();
+      if (sound.upload) {
+        var au = new Audio(sound.url);
+        au.volume = document.getElementById('volume').value / 100;
+        liveAudios.push(au);
+        markPlaying(sound, padEl, (sound.dur || 2) * 1000);
+        au.play().catch(function () { toast('That file could not be played by this browser.'); });
+        return;
+      }
+      var ctx = ensureCtx();
+      var g = ctx.createGain(); g.gain.value = 0.9; g.connect(master);
+      try { sound.play(ctx, g, H); } catch (e) { toast('Audio is not available right now.'); return; }
+      markPlaying(sound, padEl, sound.dur * 1000);
+    }
+    function markPlaying(sound, padEl, ms) {
+      if (!padEl) padEl = grid.querySelector('[data-sid="' + sound.id + '"]');
+      if (!padEl) return;
+      padEl.classList.add('playing');
+      clearTimeout(playingTimers[sound.id]);
+      playingTimers[sound.id] = setTimeout(function () { padEl.classList.remove('playing'); }, ms);
+    }
+
+    /* ---------- downloads (OfflineAudioContext render) ---------- */
+    function bufferToWav(buffer) {
+      var ch = Math.min(buffer.numberOfChannels, 2), sr = buffer.sampleRate, len = buffer.length;
+      var bytes = 44 + len * ch * 2, ab = new ArrayBuffer(bytes), v = new DataView(ab);
+      function ws(off, s) { for (var i = 0; i < s.length; i++) v.setUint8(off + i, s.charCodeAt(i)); }
+      ws(0, 'RIFF'); v.setUint32(4, bytes - 8, true); ws(8, 'WAVE'); ws(12, 'fmt ');
+      v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, ch, true);
+      v.setUint32(24, sr, true); v.setUint32(28, sr * ch * 2, true); v.setUint16(32, ch * 2, true);
+      v.setUint16(34, 16, true); ws(36, 'data'); v.setUint32(40, len * ch * 2, true);
+      var off = 44, i, c, s;
+      for (i = 0; i < len; i++) for (c = 0; c < ch; c++) {
+        s = Math.max(-1, Math.min(1, buffer.getChannelData(c)[i]));
+        v.setInt16(off, s < 0 ? s * 0x8000 : s * 0x7FFF, true); off += 2;
+      }
+      return new Blob([ab], { type: 'audio/wav' });
+    }
+    function bufferToMp3(buffer) {
+      if (!window.lamejs || !window.lamejs.Mp3Encoder) return null;
+      var sr = buffer.sampleRate, len = buffer.length, mono = new Float32Array(len), i, c;
+      for (c = 0; c < buffer.numberOfChannels; c++) {
+        var d = buffer.getChannelData(c);
+        for (i = 0; i < len; i++) mono[i] += d[i] / buffer.numberOfChannels;
+      }
+      var enc = new window.lamejs.Mp3Encoder(1, sr, 128), parts = [], pos = 0, block, j, s;
+      while (pos < len) {
+        block = mono.subarray(pos, pos + 1152);
+        var i16 = new Int16Array(block.length);
+        for (j = 0; j < block.length; j++) { s = Math.max(-1, Math.min(1, block[j])); i16[j] = s < 0 ? s * 0x8000 : s * 0x7FFF; }
+        var out = enc.encodeBuffer(i16);
+        if (out.length) parts.push(new Uint8Array(out));
+        pos += 1152;
+      }
+      var end = enc.flush();
+      if (end.length) parts.push(new Uint8Array(end));
+      return new Blob(parts, { type: 'audio/mpeg' });
+    }
+    function saveBlob(blob, filename) {
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      document.body.appendChild(a); a.click();
+      setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 800);
+    }
+    function downloadSound(sound, btn) {
+      if (sound.upload) {
+        var a = document.createElement('a');
+        a.href = sound.url; a.download = sound.name.replace(/[^\w\- ]+/g, '').trim() || 'my-sound';
+        document.body.appendChild(a); a.click(); a.remove();
+        return;
+      }
+      if (btn) btn.classList.add('busy');
+      var sr = 44100, oc = new OfflineAudioContext(2, Math.ceil(sound.dur * sr), sr);
+      var g = oc.createGain(); g.gain.value = 0.9; g.connect(oc.destination);
+      try { sound.play(oc, g, H); } catch (e) { if (btn) btn.classList.remove('busy'); toast('Could not render that sound.'); return; }
+      oc.startRendering().then(function (buffer) {
+        var blob, ext;
+        if (state.format === 'mp3') {
+          blob = bufferToMp3(buffer);
+          if (blob) ext = 'mp3';
+          else { blob = bufferToWav(buffer); ext = 'wav'; toast('MP3 encoder unavailable — saved as WAV instead.'); }
+        } else { blob = bufferToWav(buffer); ext = 'wav'; }
+        if (ext === 'mp3' || state.format === 'wav') toast('Downloading “' + sound.name + '” (' + ext.toUpperCase() + ') — ready to add to Discord.');
+        saveBlob(blob, sound.id + '.' + ext);
+        if (btn) btn.classList.remove('busy');
+      }).catch(function () { if (btn) btn.classList.remove('busy'); toast('Could not render that sound.'); });
+    }
+
+    /* ---------- rendering ---------- */
+    function renderTabs() {
+      var html = '';
+      CATS.forEach(function (cat) {
+        var n = cat.id === 'all' ? allSounds().length : allSounds().filter(function (s) { return s.cat === cat.id; }).length;
+        html += '<button type="button" class="tab" role="tab" data-cat="' + cat.id + '" aria-selected="' + (state.cat === cat.id) + '">' + cat.label + '<span class="count">' + n + '</span></button>';
+      });
+      tabsEl.innerHTML = html;
+      var btns = tabsEl.querySelectorAll('.tab');
+      for (var i = 0; i < btns.length; i++) btns[i].addEventListener('click', function () {
+        var cat = this.getAttribute('data-cat');
+        goTo(cat === 'all' ? '#/' : '#/' + cat);
+      });
+    }
+    function barsHtml(seed) {
+      var hs = [9, 16, 11, 18], out = '<span class="bars" aria-hidden="true">';
+      for (var i = 0; i < 4; i++) out += '<i style="height:' + hs[(seed + i) % 4] + 'px"></i>';
+      return out + '</span>';
+    }
+    function renderGrid() {
+      var list = visibleSounds();
+      resultLine.textContent = list.length + (list.length === 1 ? ' sound' : ' sounds') +
+        (state.cat !== 'all' ? ' in ' + catLabel(state.cat) : '') +
+        (state.query.trim() ? ' matching “' + state.query.trim() + '”' : '');
+      emptyEl.hidden = list.length > 0;
+      var html = '';
+      list.forEach(function (s, idx) {
+        var key = idx < KEYS.length ? KEYS[idx].toUpperCase()
+          : (idx < KEYS.length * 2 ? '⇧' + KEYS[idx - KEYS.length].toUpperCase() : '');
+        var colorIdx = SOUNDS.indexOf(s) >= 0 ? SOUNDS.indexOf(s) % 8 : 2;
+        html += '<div class="pad" role="button" tabindex="0" data-sid="' + s.id + '" data-idx="' + idx + '" style="--pad:' + PAD_COLORS[colorIdx] + '" aria-label="Play ' + esc(s.name) + '">'
+          + '<span class="pad-top">' + barsHtml(colorIdx + idx) + (key ? '<span class="key-badge" title="Keyboard shortcut: ' + key + '">' + key + '</span>' : '') + '</span>'
+          + '<span class="pad-name">' + esc(s.name) + '</span>'
+          + '<span class="pad-meta"><span class="pad-cat">' + catLabel(s.cat) + '</span><span class="pad-dur">' + (s.dur ? s.dur.toFixed(1) + 's' : '') + '</span>'
+          + '<button type="button" class="dl-btn" data-dl="' + s.id + '" aria-label="Download ' + esc(s.name) + ' as ' + state.format.toUpperCase() + '" title="Download as ' + state.format.toUpperCase() + '">'
+          + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0 4-4m-4 4-4-4"/><path d="M4 19h16"/></svg>'
+          + '</button></span></div>';
+      });
+      grid.innerHTML = html;
+      var pads = grid.querySelectorAll('.pad');
+      for (var i = 0; i < pads.length; i++) {
+        pads[i].addEventListener('click', function (ev) {
+          if (ev.target.closest('.dl-btn')) return;
+          var s = findSound(this.getAttribute('data-sid'));
+          if (s) playSound(s, this);
+        });
+        pads[i].addEventListener('keydown', function (ev) {
+          if (ev.key === 'Enter' || ev.key === ' ') {
+            ev.preventDefault();
+            var s = findSound(this.getAttribute('data-sid'));
+            if (s) playSound(s, this);
+          }
+        });
+      }
+      var dls = grid.querySelectorAll('.dl-btn');
+      for (var j = 0; j < dls.length; j++) dls[j].addEventListener('click', function (ev) {
+        ev.stopPropagation();
+        var s = findSound(this.getAttribute('data-dl'));
+        if (s) downloadSound(s, this);
+      });
+    }
+    function findSound(id) {
+      var list = allSounds();
+      for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+      return null;
+    }
+    function renderCatCards() {
+      var wrap = document.getElementById('cat-cards'), html = '';
+      CATS.slice(1, 7).forEach(function (cat, i) {
+        var n = SOUNDS.filter(function (s) { return s.cat === cat.id; }).length;
+        var sample = SOUNDS.filter(function (s) { return s.cat === cat.id; }).slice(0, 3).map(function (s) { return s.name; }).join(' · ');
+        html += '<a class="cat-card" href="#/' + cat.id + '"><span class="swatch" style="background:' + PAD_COLORS[i % 8] + ';display:block;"></span><strong>' + cat.label + ' sounds</strong><span>' + n + ' sounds — ' + esc(sample) + '</span></a>';
+      });
+      wrap.innerHTML = html;
+    }
+    function renderBoardHead() {
+      var info = CAT_INFO[state.cat];
+      var titleEl = document.getElementById('board-title');
+      var ledeEl = document.getElementById('board-lede');
+      var introEl = document.getElementById('cat-intro');
+      var extraEl = document.getElementById('home-extra');
+      if (info) {
+        titleEl.innerHTML = esc(info.title);
+        ledeEl.innerHTML = 'Tap a pad — it plays instantly. Free, no signup, and every sound downloads as MP3 or WAV.';
+        introEl.innerHTML = info.blurb;
+        introEl.hidden = false;
+        extraEl.style.display = 'none';
+      } else {
+        titleEl.innerHTML = 'Free online <span class="hl">soundboard</span>';
+        ledeEl.innerHTML = 'Tap a pad, hear the sound — instantly. <strong>56 sounds</strong> for Discord calls, streams, games and classrooms. No signup, no download, nothing to install. Every sound can be saved as an MP3 or WAV file for your own Discord soundboard.';
+        introEl.hidden = true;
+        extraEl.style.display = '';
+      }
+    }
+    function renderBoard() { renderTabs(); renderBoardHead(); renderGrid(); }
+
+    /* ---------- routing ---------- */
+    var BOARD_CATS = ['funny', 'meme', 'discord', 'gaming', 'classroom', 'horror', 'mine'];
+    function route() {
+      var hash = location.hash.replace(/^#\/?/, '');
+      var views = { 'how-to-discord': 'view-guide', 'pricing': 'view-pricing', 'privacy': 'view-privacy', 'terms': 'view-terms', 'contact': 'view-contact' };
+      var all = document.querySelectorAll('.view');
+      for (var i = 0; i < all.length; i++) all[i].classList.remove('active');
+      var navName = 'board';
+      if (views[hash]) {
+        document.getElementById(views[hash]).classList.add('active');
+        state.view = hash;
+        navName = hash === 'how-to-discord' ? 'guide' : hash;
+      } else {
+        document.getElementById('view-board').classList.add('active');
+        state.view = 'board';
+        state.cat = BOARD_CATS.indexOf(hash) !== -1 ? hash : 'all';
+        renderBoard();
+      }
+      var links = document.querySelectorAll('.topbar .navlink');
+      for (var j = 0; j < links.length; j++) {
+        if (links[j].getAttribute('data-nav') === navName) links[j].setAttribute('aria-current', 'page');
+        else links[j].removeAttribute('aria-current');
+      }
+      window.scrollTo(0, 0);
+    }
+    window.addEventListener('hashchange', route);
+    window.addEventListener('popstate', route);
+    /* In-app browsers and sandboxed frames do not always fire hashchange,
+       so in-page links switch the view directly on click instead of
+       relying on the event; hashchange/popstate remain as fallbacks
+       (route() is idempotent, so a double run is harmless). */
+    function goTo(hash) {
+      if (location.hash !== hash) {
+        try { history.pushState(null, '', hash); } catch (e) { location.hash = hash; }
+      }
+      route();
+    }
+    document.addEventListener('click', function (ev) {
+      var a = ev.target && ev.target.closest ? ev.target.closest('a[href^="#/"]') : null;
+      if (!a) return;
+      ev.preventDefault();
+      goTo(a.getAttribute('href'));
+    });
+
+    /* ---------- controls ---------- */
+    searchEl.addEventListener('input', function () { state.query = searchEl.value; renderGrid(); });
+    document.getElementById('volume').addEventListener('input', function () {
+      if (master) master.gain.value = this.value / 100;
+      liveAudios.forEach(function (a) { a.volume = document.getElementById('volume').value / 100; });
+    });
+    document.getElementById('stop-btn').addEventListener('click', function () { ensureCtx(); stopAll(); });
+    document.getElementById('overlap-btn').addEventListener('click', function () {
+      state.overlap = !state.overlap;
+      this.setAttribute('aria-pressed', state.overlap);
+      if (!state.overlap) stopAll();
+      toast(state.overlap ? 'Overlap on — sounds can layer.' : 'Overlap off — each tap stops the last sound.');
+    });
+    function setFormat(f) {
+      state.format = f;
+      document.getElementById('fmt-wav').setAttribute('aria-pressed', f === 'wav');
+      document.getElementById('fmt-mp3').setAttribute('aria-pressed', f === 'mp3');
+      renderGrid();
+    }
+    document.getElementById('fmt-wav').addEventListener('click', function () { setFormat('wav'); });
+    document.getElementById('fmt-mp3').addEventListener('click', function () { setFormat('mp3'); });
+
+    document.getElementById('file-input').addEventListener('change', function () {
+      var files = this.files, added = 0;
+      for (var i = 0; i < files.length; i++) {
+        (function (file) {
+          var url = URL.createObjectURL(file);
+          var entry = {
+            id: 'u' + (++uploadSeq), name: file.name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ') || 'My sound',
+            cat: 'mine', dur: 0, tags: 'my sound upload custom', upload: true, url: url
+          };
+          var probe = new Audio();
+          probe.preload = 'metadata';
+          probe.onloadedmetadata = function () { entry.dur = probe.duration || 0; if (state.cat === 'mine') renderBoard(); };
+          probe.src = url;
+          mySounds.push(entry); added++;
+        })(files[i]);
+      }
+      this.value = '';
+      if (added) {
+        toast(added + (added === 1 ? ' sound' : ' sounds') + ' added to My Sounds — kept in this browser for this visit only.');
+        if (location.hash !== '#/mine') goTo('#/mine');
+        else renderBoard();
+      }
+    });
+
+    document.addEventListener('keydown', function (ev) {
+      if (state.view !== 'board') return;
+      if (ev.metaKey || ev.ctrlKey || ev.altKey) return;
+      var tag = (ev.target && ev.target.tagName) || '';
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      if (ev.key === 'Escape') { stopAll(); return; }
+      if (ev.target.closest && ev.target.closest('.pad')) return; /* pad handles its own Enter/Space */
+      var code = ev.code || '', ch = null;
+      if (/^Digit[0-9]$/.test(code)) ch = code.slice(5);
+      else if (/^Key[A-Z]$/.test(code)) ch = code.slice(3).toLowerCase();
+      if (ch === null) return;
+      var base = KEYS.indexOf(ch);
+      if (base === -1) return;
+      var idx = base + (ev.shiftKey ? KEYS.length : 0);
+      var list = visibleSounds();
+      if (idx < list.length) { ev.preventDefault(); playSound(list[idx], null); }
+    });
+
+    document.getElementById('contact-form').addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var topic = document.getElementById('c-topic').value;
+      var email = document.getElementById('c-email').value.trim();
+      var msg = document.getElementById('c-msg').value.trim();
+      var body = (msg || '') + (email ? '\n\nReply to: ' + email : '');
+      location.href = 'mailto:?subject=' + encodeURIComponent('Soundboard — ' + topic) + '&body=' + encodeURIComponent(body);
+    });
+
+    renderCatCards();
+    route();
+    </script>
+  </body>
+</html>

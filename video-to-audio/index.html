@@ -1,0 +1,775 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>Video to Audio — Free Video to MP3 Converter, No Upload</title>
+<meta name="description" content="Convert video to audio in your browser. Extract MP3, WAV, FLAC or AAC from MP4, MOV, WebM, AVI and MKV. Free, no signup, files never leave your device." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Barlow:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<!-- FFmpeg 0.12 (single-thread core, no SharedArrayBuffer / cross-origin isolation needed) is loaded lazily by the page script on first Convert click, from several CDN mirrors, so a slow or blocked CDN can never freeze navigation or the file picker. -->
+<style>
+  :root{
+    color-scheme:dark;
+    --bg:#0a0d12; --bg-deep:#06080c; --surface:#12161f; --surface2:#1a212e; --surface3:#232d3f;
+    --ink:#edf2f8; --muted:#96a5bb; --line:#263244; --line-strong:#354861;
+    --accent:#00c2ff; --accent-strong:#54d9ff; --accent-ink:#02141d; --accent-soft:#0b2a3d;
+    --warn-bg:#38300f; --warn-ink:#f2d06b; --err-bg:#3d1a16; --err-ink:#ffa198;
+    --ok:#00c2ff; --radius:10px; --radius-s:7px;
+    --font:"Barlow",-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --display:"Oswald","Barlow",-apple-system,"Segoe UI",sans-serif;
+    --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);line-height:1.55;-webkit-font-smoothing:antialiased}
+  button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]){min-height:2.25rem}
+  a{color:var(--accent)}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+  /* Header */
+  header.site{position:sticky;top:0;z-index:40;background:rgba(8,11,16,.96);border-bottom:1px solid var(--line)}
+  .nav{display:flex;align-items:center;gap:4px;flex-wrap:wrap;padding:10px 0}
+  .brand{font-family:var(--display);font-weight:600;font-size:1.12rem;letter-spacing:.04em;text-transform:uppercase;margin-right:auto;display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none}
+  .brand .mark{width:32px;height:32px;border-radius:6px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-size:16px}
+  .nav a.nl{color:var(--muted);text-decoration:none;font-size:.92rem;font-weight:600;padding:8px 11px;border-radius:6px;min-height:36px;display:inline-flex;align-items:center}
+  .nav a.nl:hover{background:var(--surface2);color:var(--ink)}
+  .nav a.nl.active{background:var(--accent-soft);color:var(--accent-strong)}
+  /* Hero */
+  .hero{padding:44px 0 10px;text-align:left}
+  .hero h1{font-family:var(--display);font-size:clamp(2.15rem,4.8vw,3.35rem);line-height:1.04;letter-spacing:.015em;text-transform:uppercase;margin:0 0 12px;font-weight:600}
+  .hero p.sub{font-size:1.07rem;color:var(--muted);max-width:660px;margin:0 0 6px}
+  .trust{display:flex;flex-wrap:wrap;gap:8px 18px;margin:16px 0 24px;font-size:.9rem;font-weight:600;color:var(--ink)}
+  .trust span{display:inline-flex;align-items:center;gap:7px}
+  .trust .dot{width:7px;height:7px;border-radius:2px;background:var(--accent)}
+  /* Converter — wide horizontal card: upload left, output settings right */
+  .converter{background:var(--surface);border:1px solid var(--line-strong);border-radius:var(--radius);padding:24px;box-shadow:0 18px 44px rgba(0,0,0,.42)}
+  @media(min-width:900px){
+    .converter{display:grid;grid-template-columns:5fr 6fr;gap:20px;align-items:stretch}
+    .converter .drop{grid-column:1;grid-row:1}
+    .converter .fileinfo{grid-column:1;grid-row:2;margin-top:0;align-self:start}
+    .converter .settings{grid-column:2;grid-row:1 / span 2;margin-top:0}
+    .converter .progresswrap,.converter .result,.converter .notice,.converter .privacy-note{grid-column:1 / -1;margin-top:0}
+    .converter:not(:has(.settings.show)) .drop{grid-column:1 / -1}
+    .converter:not(:has(.settings.show)) .fileinfo{grid-column:1 / -1}
+  }
+  .drop{border:2px dashed var(--line-strong);border-radius:var(--radius);padding:34px 18px;text-align:center;cursor:pointer;transition:border-color .15s,background .15s;background:var(--bg-deep);position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100%}
+  .drop:hover,.drop.drag{border-color:var(--accent);background:var(--accent-soft)}
+  .drop .big{font-family:var(--display);font-size:1.28rem;font-weight:600;letter-spacing:.03em;text-transform:uppercase;margin:10px 0 4px}
+  .drop .small{color:var(--muted);font-size:.9rem;max-width:340px}
+  .drop .icon{font-size:30px;line-height:1;color:var(--accent)}
+  .drop .fileinput{display:block;margin:16px auto 0;max-width:100%;font-family:var(--font);font-size:.9rem;color:var(--muted)}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:var(--radius-s);font-family:var(--font);font-weight:700;cursor:pointer;padding:10px 20px;font-size:.98rem;text-decoration:none;letter-spacing:.01em}
+  .btn-primary{background:var(--accent);color:var(--accent-ink);box-shadow:0 6px 22px rgba(0,194,255,.28)}
+  .btn-primary:hover{background:var(--accent-strong)}
+  .btn-primary:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+  .btn-ghost{background:var(--surface3);color:var(--ink)}
+  .btn-ghost:hover{background:var(--line-strong)}
+  .btn-lg{padding:14px 26px;font-size:1.03rem;width:100%;text-transform:uppercase;letter-spacing:.05em}
+  .fileinfo{display:none;margin-top:16px;border:1px solid var(--line);border-radius:var(--radius-s);padding:14px 16px;background:var(--surface2)}
+  .fileinfo.show{display:block}
+  .fileinfo .fname{font-weight:700;word-break:break-all}
+  .meta{display:flex;flex-wrap:wrap;gap:6px 20px;margin-top:6px;font-size:.88rem;color:var(--muted);font-family:var(--mono)}
+  .settings{display:none;margin-top:18px;background:var(--surface2);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+  .settings.show{display:block}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:640px){.grid{grid-template-columns:1fr}}
+  @media(min-width:900px){
+    .settings .grid{grid-template-columns:1fr 1fr}
+    .settings .grid>div:first-child,.settings .grid>div:nth-child(2){grid-column:1 / -1}
+  }
+  label.fl{display:block;font-size:.8rem;font-weight:700;margin-bottom:6px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+  select,input[type="text"],input[type="number"],input[type="email"],textarea{width:100%;padding:10px 12px;border:1px solid var(--line-strong);border-radius:var(--radius-s);background:#0c1119;color:var(--ink);font-family:var(--font);font-size:.95rem}
+  select:focus,input:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:var(--accent)}
+  .fmtrow{display:flex;gap:8px;flex-wrap:wrap}
+  .fmt{flex:1;min-width:70px;text-align:center;padding:10px 6px;border:1px solid var(--line-strong);border-radius:var(--radius-s);cursor:pointer;font-weight:700;background:#0c1119;color:var(--muted);min-height:44px;display:flex;align-items:center;justify-content:center;font-family:var(--display);letter-spacing:.06em}
+  .fmt:hover{border-color:var(--accent);color:var(--ink)}
+  .fmt.sel{border-color:var(--accent);background:var(--accent);color:var(--accent-ink)}
+  .progresswrap{display:none;margin-top:18px}
+  .progresswrap.show{display:block}
+  .bar{height:10px;background:var(--surface3);border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+  .bar i{display:block;height:100%;width:0%;background:var(--accent);box-shadow:0 0 12px rgba(0,194,255,.65);transition:width .25s}
+  .pstatus{font-size:.88rem;color:var(--muted);margin-top:8px;font-family:var(--mono)}
+  .result{display:none;margin-top:18px;border:1px solid var(--accent);background:var(--accent-soft);border-radius:var(--radius-s);padding:18px}
+  .result.show{display:block}
+  .result audio{width:100%;margin:10px 0}
+  .notice{border-radius:var(--radius-s);padding:12px 14px;font-size:.9rem;margin-top:14px;display:none}
+  .notice.show{display:block}
+  .notice.warn{background:var(--warn-bg);color:var(--warn-ink)}
+  .notice.err{background:var(--err-bg);color:var(--err-ink)}
+  .privacy-note{margin-top:14px;font-size:.86rem;color:var(--muted);display:flex;gap:8px;align-items:flex-start}
+  /* Ad placeholder */
+  .adslot{margin:26px 0 0;border:1px dashed var(--line);border-radius:var(--radius-s);color:var(--muted);font-size:.75rem;letter-spacing:.14em;text-transform:uppercase;text-align:center;padding:16px;background:var(--surface)}
+  /* Sections */
+  section.block{padding:46px 0 6px}
+  section.block h2{font-family:var(--display);font-size:1.6rem;letter-spacing:.03em;text-transform:uppercase;margin:0 0 8px;font-weight:600}
+  section.block .lead{color:var(--muted);max-width:680px;margin:0 0 20px}
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  @media(max-width:760px){.steps{grid-template-columns:1fr}}
+  .step{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+  .step .n{width:32px;height:32px;border-radius:6px;background:var(--accent);color:var(--accent-ink);font-family:var(--display);font-weight:700;display:grid;place-items:center;font-size:.95rem;margin-bottom:12px}
+  .step h3{margin:0 0 6px;font-size:1.05rem}
+  .step p{margin:0;color:var(--muted);font-size:.93rem}
+  .fmtcards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  @media(max-width:760px){.fmtcards{grid-template-columns:1fr}}
+  .fmtcard{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px;text-decoration:none;color:var(--ink);display:block}
+  .fmtcard:hover{border-color:var(--accent)}
+  .fmtcard h3{margin:0 0 6px;font-size:1.15rem;font-family:var(--display);letter-spacing:.03em;text-transform:uppercase;font-weight:600}
+  .fmtcard p{margin:0;color:var(--muted);font-size:.93rem}
+  .fmtcard .go{color:var(--accent);font-weight:700;font-size:.9rem;display:inline-block;margin-top:12px}
+  details.faq{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-s);padding:4px 16px;margin-bottom:10px}
+  details.faq summary{font-weight:700;cursor:pointer;padding:10px 0}
+  details.faq p{color:var(--muted);margin:0 0 14px;font-size:.94rem}
+  /* Pricing */
+  .plans{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;align-items:stretch}
+  @media(max-width:820px){.plans{grid-template-columns:1fr}}
+  .plan{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:24px;display:flex;flex-direction:column}
+  .plan.hot{border:1px solid var(--accent);background:var(--accent-soft)}
+  .plan h3{margin:0;font-size:1.08rem;font-family:var(--display);letter-spacing:.04em;text-transform:uppercase;font-weight:600}
+  .price{font-family:var(--display);font-size:2.15rem;font-weight:600;letter-spacing:.01em;margin:10px 0 2px}
+  .price small{font-size:.9rem;color:var(--muted);font-weight:500;font-family:var(--font)}
+  .plan ul{list-style:none;padding:0;margin:14px 0 20px;flex:1}
+  .plan li{padding:5px 0 5px 24px;position:relative;font-size:.93rem;color:var(--muted)}
+  .plan li::before{content:"✓";position:absolute;left:0;color:var(--accent);font-weight:800}
+  .badge{display:inline-block;font-size:.7rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;background:var(--accent);color:var(--accent-ink);border-radius:99px;padding:3px 10px;margin-left:8px;vertical-align:middle;font-family:var(--font)}
+  .btn-soon{background:var(--surface3);color:var(--muted);cursor:not-allowed;width:100%}
+  /* Views */
+  .view{display:none}
+  .view.active{display:block}
+  .prose{max-width:720px}
+  .prose h2{font-family:var(--display);font-size:1.75rem;letter-spacing:.03em;text-transform:uppercase;font-weight:600}
+  .prose h3{margin-top:26px}
+  .prose p,.prose li{color:var(--muted)}
+  .prose p strong,.prose li strong{color:var(--ink)}
+  footer.site{border-top:1px solid var(--line);margin-top:56px;padding:28px 0 40px;background:var(--bg-deep)}
+  .foot{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:.9rem}
+  .foot a{color:var(--muted);text-decoration:none;padding:6px 0;min-height:32px;display:inline-flex;align-items:center}
+  .foot a:hover{color:var(--accent)}
+  .fineprint{color:var(--muted);font-size:.82rem;margin-top:14px;max-width:720px}
+  .backlink{font-weight:700;text-decoration:none;display:inline-block;margin-bottom:14px}
+  @media(max-width:640px){
+    .hero{padding:32px 0 6px}
+    .converter{padding:16px}
+    .settings{padding:16px}
+  }
+
+</style>
+</head>
+<body>
+
+<header class="site">
+  <div class="wrap nav">
+    <a class="brand" href="#/" data-nav="home"><span class="mark">♪</span>Video to Audio</a>
+    <a class="nl" href="#/" data-nav="home">Converter</a>
+    <a class="nl" href="#/mp4-to-mp3" data-nav="mp4-to-mp3">MP4 to MP3</a>
+    <a class="nl" href="#/mov-to-mp3" data-nav="mov-to-mp3">MOV to MP3</a>
+    <a class="nl" href="#/webm-to-mp3" data-nav="webm-to-mp3">WebM to MP3</a>
+    <a class="nl" href="#/pricing" data-nav="pricing">Pricing</a>
+    <a class="nl" href="#/how-to" data-nav="how-to">How-to</a>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- ============ HOME ============ -->
+  <div class="view active" id="view-home">
+    <div class="hero">
+      <h1>Video to Audio Converter</h1>
+      <p class="sub">Drop in a video and get the audio out — MP3, WAV, FLAC or AAC. Everything runs in your browser, so your files are never uploaded anywhere.</p>
+      <div class="trust">
+        <span><i class="dot"></i>Free &amp; unlimited single files</span>
+        <span><i class="dot"></i>No signup</span>
+        <span><i class="dot"></i>No watermark</span>
+        <span><i class="dot"></i>Files never leave your device</span>
+      </div>
+    </div>
+
+    <div data-converter data-title="Drop your video here"></div>
+
+    <div class="adslot">Advertisement</div>
+
+    <section class="block">
+      <h2>Popular conversions</h2>
+      <p class="lead">Most people arrive with one specific format in mind. Pick yours — the converter is pre-set for it.</p>
+      <div class="fmtcards">
+        <a class="fmtcard" href="#/mp4-to-mp3" data-nav="mp4-to-mp3"><h3>MP4 to MP3</h3><p>The most common job: pull the soundtrack, song or voice track out of an MP4 video as an MP3.</p><span class="go">Convert MP4 →</span></a>
+        <a class="fmtcard" href="#/mov-to-mp3" data-nav="mov-to-mp3"><h3>MOV to MP3</h3><p>iPhone and Mac recordings are MOV files. Turn lectures, voice memos and clips into MP3 you can listen to anywhere.</p><span class="go">Convert MOV →</span></a>
+        <a class="fmtcard" href="#/webm-to-mp3" data-nav="webm-to-mp3"><h3>WebM to MP3</h3><p>Screen recordings and browser captures are usually WebM. Extract the audio as MP3 in seconds.</p><span class="go">Convert WebM →</span></a>
+      </div>
+    </section>
+
+    <section class="block">
+      <h2>Why convert in the browser?</h2>
+      <p class="lead">Most online converters upload your video to a server, convert it there, and keep a copy for a while. This one doesn't. The conversion engine (FFmpeg) runs entirely on your device — the same technology, none of the upload.</p>
+      <div class="steps">
+        <div class="step"><div class="n">1</div><h3>Private by design</h3><p>Your video never travels over the network. Close the tab and nothing remains anywhere — there is no server copy to delete.</p></div>
+        <div class="step"><div class="n">2</div><h3>No size games</h3><p>Because the work happens on your device, single files up to 1&nbsp;GB convert free, as many times as you like.</p></div>
+        <div class="step"><div class="n">3</div><h3>Full quality control</h3><p>MP3 up to 320&nbsp;kbps for music, WAV or FLAC when you need lossless audio for editing, AAC for compact files.</p></div>
+      </div>
+    </section>
+
+    <section class="block">
+      <h2>Common questions</h2>
+      <details class="faq"><summary>Is it really free?</summary><p>Yes. Single-file conversion is free and unlimited, for files up to 1&nbsp;GB. The free tier is supported by ads. Paid plans for batch conversion and very large files are on the way.</p></details>
+      <details class="faq"><summary>Are my files uploaded to a server?</summary><p>No. Conversion happens locally in your browser using FFmpeg.wasm. You can verify it yourself: load this page, go offline, and the converter still works.</p></details>
+      <details class="faq"><summary>Which formats are supported?</summary><p>Input: MP4, MOV, WebM, AVI, MKV and most other video formats FFmpeg understands. Output: MP3 (default), WAV, FLAC and AAC.</p></details>
+      <details class="faq"><summary>Will the audio quality match the video?</summary><p>The converter extracts the existing audio track — it can't add quality that isn't there. Choose 320&nbsp;kbps MP3, or WAV/FLAC, to keep everything the source has.</p></details>
+      <details class="faq"><summary>Can I convert just part of a video?</summary><p>Yes. Set a start and end time in the converter and only that section is extracted — handy for pulling one song or quote out of a long recording.</p></details>
+    </section>
+  </div>
+
+  <!-- ============ FORMAT PAGES ============ -->
+  <div class="view" id="view-mp4-to-mp3">
+    <div class="hero">
+      <h1>MP4 to MP3 Converter</h1>
+      <p class="sub">Extract the audio from any MP4 video and save it as an MP3 — free, in your browser, with no upload and no signup.</p>
+      <div class="trust"><span><i class="dot"></i>Free &amp; unlimited</span><span><i class="dot"></i>Up to 1 GB per file</span><span><i class="dot"></i>128–320 kbps</span></div>
+    </div>
+    <div data-converter data-title="Drop your MP4 here" data-hint="MP4"></div>
+    <section class="block prose">
+      <h2>About MP4 to MP3 conversion</h2>
+      <p>MP4 is the default format for phone videos, downloads and most editing software. Its audio track is usually AAC, which many players and older devices handle poorly. Converting to MP3 gives you a file that plays everywhere — car stereos, podcast apps, presentation software.</p>
+      <p>The converter above decodes the MP4 on your device and re-encodes only the audio. The picture is discarded, so the MP3 is a fraction of the video's size. For music, pick <strong>320 kbps</strong>; for speech, lectures and interviews, <strong>128 kbps</strong> is plenty and keeps files small.</p>
+    </section>
+  </div>
+
+  <div class="view" id="view-mov-to-mp3">
+    <div class="hero">
+      <h1>MOV to MP3 Converter</h1>
+      <p class="sub">Turn iPhone, iPad and Mac MOV recordings into MP3 audio — free, in your browser, with no upload and no signup.</p>
+      <div class="trust"><span><i class="dot"></i>Free &amp; unlimited</span><span><i class="dot"></i>Up to 1 GB per file</span><span><i class="dot"></i>Works with iPhone recordings</span></div>
+    </div>
+    <div data-converter data-title="Drop your MOV here" data-hint="MOV"></div>
+    <section class="block prose">
+      <h2>About MOV to MP3 conversion</h2>
+      <p>MOV is Apple's recording format: every video you shoot on an iPhone is one. MOV files are large and don't play nicely outside the Apple ecosystem. If you only need the sound — a lecture, an interview, a voice memo recorded as video — converting to MP3 shrinks it dramatically and makes it playable anywhere.</p>
+      <p>Drop the MOV file above and the audio is extracted locally on your device. Nothing is uploaded, which matters for personal recordings. For voice, <strong>128 kbps</strong> is the sweet spot; choose <strong>WAV</strong> instead if you plan to edit the audio afterwards.</p>
+    </section>
+  </div>
+
+  <div class="view" id="view-webm-to-mp3">
+    <div class="hero">
+      <h1>WebM to MP3 Converter</h1>
+      <p class="sub">Extract MP3 audio from WebM screen recordings and browser captures — free, in your browser, with no upload and no signup.</p>
+      <div class="trust"><span><i class="dot"></i>Free &amp; unlimited</span><span><i class="dot"></i>Up to 1 GB per file</span><span><i class="dot"></i>Great for screen recordings</span></div>
+    </div>
+    <div data-converter data-title="Drop your WebM here" data-hint="WebM"></div>
+    <section class="block prose">
+      <h2>About WebM to MP3 conversion</h2>
+      <p>WebM is what browsers and screen recorders produce — meeting captures, tutorials and clips saved from the web. Its Opus or Vorbis audio is high quality but unsupported by many audio players and editors. MP3 fixes that instantly.</p>
+      <p>The conversion runs on your device, so even long meeting recordings stay private. Use the start/end trim fields to pull out just the segment you need — one answer, one song, one quote — instead of converting the whole file.</p>
+    </section>
+  </div>
+
+  <!-- ============ HOW TO ============ -->
+  <div class="view" id="view-how-to">
+    <div class="hero"><h1>How to convert video to audio</h1><p class="sub">Three steps, about as long as the video's audio takes to process on your device.</p></div>
+    <div class="steps" style="margin-bottom:28px">
+      <div class="step"><div class="n">1</div><h3>Add your video</h3><p>Drag a video file (MP4, MOV, WebM, AVI, MKV) onto the converter on the homepage, or click to browse. The file stays on your device — you'll see its name, size and duration before anything happens.</p></div>
+      <div class="step"><div class="n">2</div><h3>Pick format &amp; quality</h3><p>MP3 is right for most uses. Choose 320 kbps for music, 128 kbps for speech. Pick WAV or FLAC if you're editing the audio later and need it lossless. Optionally set start/end times to extract just one section.</p></div>
+      <div class="step"><div class="n">3</div><h3>Convert &amp; download</h3><p>Press Convert and watch the progress bar. When it's done, preview the audio right on the page and download it. No account, no watermark, no waiting for an upload.</p></div>
+    </div>
+    <div class="prose">
+      <h3>Why local conversion is safer</h3>
+      <p>Server-based converters need your file on their machine, which means an upload, a wait, and a copy of your video sitting on someone else's disk under someone else's retention policy. This converter runs FFmpeg — the same engine most of those services use — compiled to WebAssembly so it executes in your browser tab. The privacy difference isn't a policy promise; it's architecture. There is no upload because there is nothing to upload to.</p>
+      <h3>Tips for better results</h3>
+      <p><strong>Match the bitrate to the source.</strong> A video with 128 kbps audio gains nothing from a 320 kbps MP3 setting — the file just gets bigger. <strong>Use trim for long files.</strong> Extracting a 3-minute section from a 2-hour recording is far faster than converting the whole thing. <strong>Keep the tab in front.</strong> Browsers throttle background tabs, which slows conversion.</p>
+      <p><a href="#/" data-nav="home">← Back to the converter</a></p>
+    </div>
+  </div>
+
+  <!-- ============ PRICING ============ -->
+  <div class="view" id="view-pricing">
+    <div class="hero"><h1>Pricing</h1><p class="sub">Conversion is free — and stays free. Paid plans, when they launch, sell the things a browser tab can't do well: batch jobs, very large files and converting straight from a URL.</p></div>
+    <div class="plans">
+      <div class="plan">
+        <h3>Free</h3>
+        <div class="price">$0<small> forever</small></div>
+        <ul>
+          <li>Unlimited single-file conversions</li>
+          <li>Files up to 1 GB</li>
+          <li>MP3, WAV, FLAC and AAC output</li>
+          <li>Bitrate presets up to 320 kbps</li>
+          <li>Trim start / end</li>
+          <li>No signup, no watermark</li>
+          <li>Ad-supported</li>
+        </ul>
+        <a class="btn btn-primary" href="#/" data-nav="home">Start converting</a>
+      </div>
+      <div class="plan hot">
+        <h3>Pro <span class="badge">Coming soon</span></h3>
+        <div class="price">$4.99<small>/month</small></div>
+        <ul>
+          <li>Everything in Free</li>
+          <li>Batch conversion — up to 20 files at once</li>
+          <li>Files up to 4 GB</li>
+          <li>Convert directly from a URL</li>
+          <li>No ads</li>
+          <li>Saved output presets</li>
+          <li>30-day conversion history</li>
+        </ul>
+        <button class="btn btn-soon" disabled>Coming soon</button>
+      </div>
+      <div class="plan">
+        <h3>Studio <span class="badge">Coming soon</span></h3>
+        <div class="price">$9.99<small>/month</small></div>
+        <ul>
+          <li>Everything in Pro</li>
+          <li>Unlimited batch size</li>
+          <li>Cloud conversion for files up to 20 GB</li>
+          <li>API access</li>
+          <li>Commercial license</li>
+          <li>Priority support</li>
+        </ul>
+        <button class="btn btn-soon" disabled>Coming soon</button>
+      </div>
+    </div>
+    <p class="fineprint">Annual billing will be available at launch (Pro $39.99/year, Studio $79.99/year). Checkout isn't open yet — the buttons above will go live when the paid plans launch. The Free tier needs no account and will not be reduced when paid plans arrive.</p>
+  </div>
+
+  <!-- ============ ABOUT ============ -->
+  <div class="view" id="view-about">
+    <div class="prose" style="padding-top:36px">
+      <a class="backlink" href="#/" data-nav="home">← Converter</a>
+      <h2>About Video to Audio</h2>
+      <p>Video to Audio is a single-purpose tool: it takes the sound out of a video file and gives you a clean audio file. It exists because the common alternatives ask for too much — an upload of your personal video, an account, a watermark, or a subscription for a job your own device can do in seconds.</p>
+      <p>The converter is built on <strong>FFmpeg</strong>, the open-source audio/video engine used across the industry, compiled to WebAssembly so it runs inside your browser. That one design choice shapes everything else: no uploads, no queues, no file-size games on the free tier, and no copies of your videos on our side — there is no "our side" for file data at all.</p>
+      <p>The free tier is supported by advertising. Paid plans for batch conversion, very large files and URL conversion are in preparation; they add capacity, they don't take anything away from the free converter.</p>
+    </div>
+  </div>
+
+  <!-- ============ PRIVACY ============ -->
+  <div class="view" id="view-privacy">
+    <div class="prose" style="padding-top:36px">
+      <a class="backlink" href="#/" data-nav="home">← Converter</a>
+      <h2>Privacy Policy</h2>
+      <p><strong>Last updated: November 27, 2026</strong></p>
+      <h3>Your files</h3>
+      <p><strong>Files you convert never leave your device.</strong> Conversion runs locally in your browser using WebAssembly. We operate no upload endpoint for conversion, receive no copy of your video or audio, and cannot view, store, or share file content. When you close the tab, the working copy in your browser's memory is gone.</p>
+      <h3>Data we do handle</h3>
+      <p><strong>Page analytics.</strong> Like most websites, we may use privacy-respecting analytics that record page views, browser type and approximate region. This data contains no file names or file content.</p>
+      <p><strong>Advertising.</strong> The free tier shows ads. Ad partners may set cookies or use similar technologies to serve and measure ads, governed by their own policies. Paid plans remove ads.</p>
+      <p><strong>Contact messages.</strong> If you email us, we keep your message and address only as long as needed to respond.</p>
+      <h3>What we never do</h3>
+      <p>We never sell personal data, never require an account for the free converter, and never add tracking to downloaded audio files.</p>
+      <h3>Changes</h3>
+      <p>If this policy changes in a way that affects how files are handled, we will say so plainly on this page before the change takes effect.</p>
+    </div>
+  </div>
+
+  <!-- ============ TERMS ============ -->
+  <div class="view" id="view-terms">
+    <div class="prose" style="padding-top:36px">
+      <a class="backlink" href="#/" data-nav="home">← Converter</a>
+      <h2>Terms of Use</h2>
+      <p><strong>Last updated: November 27, 2026</strong></p>
+      <h3>The service</h3>
+      <p>Video to Audio provides a browser-based tool that extracts audio from video files on your own device. The free tier is provided as-is, supported by advertising. Paid plans, when launched, will be governed by the terms shown at checkout.</p>
+      <h3>Your responsibility for content</h3>
+      <p>You are responsible for the files you convert. <strong>Only convert content you own or have the right to use.</strong> Extracting audio from copyrighted video (for example, music videos or films) for redistribution infringes the rights holder's copyright, whether or not the tool makes it easy. Because conversion happens entirely on your device, we never see your files — that does not transfer responsibility for them.</p>
+      <h3>Copyright holders</h3>
+      <p>Because no files pass through our servers, we hold no copies of user content and cannot remove files we never received. If you believe this site itself (its text or design) infringes your rights, contact us via the <a href="#/contact" data-nav="contact">contact page</a> and we will respond promptly.</p>
+      <h3>Availability &amp; liability</h3>
+      <p>Conversion quality and speed depend on your device and browser. We make no guarantee of uninterrupted availability, and to the extent permitted by law we are not liable for losses arising from use of the free tool. Keep your original files — the converter never modifies them, but your downloads are your responsibility.</p>
+      <h3>Acceptable use</h3>
+      <p>Do not attempt to disrupt the site, misrepresent the service, or use it to facilitate infringement. We may update these terms; continued use after an update means you accept the revised terms.</p>
+    </div>
+  </div>
+
+  <!-- ============ CONTACT ============ -->
+  <div class="view" id="view-contact">
+    <div class="prose" style="padding-top:36px">
+      <a class="backlink" href="#/" data-nav="home">← Converter</a>
+      <h2>Contact</h2>
+      <p>Questions, bug reports, format requests and copyright notices are all welcome. The fastest route is email:</p>
+      <p style="font-size:1.1rem"><a href="mailto:support@videotoaudio.example?subject=Video%20to%20Audio%20feedback"><strong>support@videotoaudio.example</strong></a></p>
+      <p>When reporting a conversion problem, it helps to include: the input format (e.g. MKV), the file size, your browser and device, and what happened (error message or where it stopped). <strong>Please don't send the video file itself</strong> — the converter is designed so that we never need it.</p>
+      <h3>Common answers, before you write</h3>
+      <p><strong>A large file is slow or stops.</strong> Conversion uses your device's memory; very large files work best on a desktop browser with the tab kept in front. <strong>A format won't load.</strong> A small number of files use codecs FFmpeg's web build doesn't include — tell us the format and we'll note it. <strong>Feature requests.</strong> Batch conversion and URL conversion are already planned as Pro features.</p>
+    </div>
+  </div>
+
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <div class="foot">
+      <a href="#/" data-nav="home">Converter</a>
+      <a href="#/mp4-to-mp3" data-nav="mp4-to-mp3">MP4 to MP3</a>
+      <a href="#/mov-to-mp3" data-nav="mov-to-mp3">MOV to MP3</a>
+      <a href="#/webm-to-mp3" data-nav="webm-to-mp3">WebM to MP3</a>
+      <a href="#/pricing" data-nav="pricing">Pricing</a>
+      <a href="#/how-to" data-nav="how-to">How-to</a>
+      <a href="#/about" data-nav="about">About</a>
+      <a href="#/privacy" data-nav="privacy">Privacy</a>
+      <a href="#/terms" data-nav="terms">Terms</a>
+      <a href="#/contact" data-nav="contact">Contact</a>
+    </div>
+    <p class="fineprint">Video to Audio — free in-browser video to audio conversion. Your files are processed on your device and are never uploaded. Only convert content you own or have the right to use.</p>
+  </div>
+</footer>
+
+<!-- Converter template -->
+<template id="converter-tpl">
+  <div class="converter">
+    <div class="drop" tabindex="0" role="button" aria-label="Choose a video file">
+      <div class="icon">⬆</div>
+      <div class="big tpl-title">Drop your video here</div>
+      <div class="small">or click to browse — MP4, MOV, WebM, AVI, MKV · up to 1 GB · nothing is uploaded</div>
+      <input type="file" class="fileinput" accept="video/*,.mkv,.avi,.mov,.mp4,.webm" />
+    </div>
+
+    <div class="fileinfo">
+      <div class="fname"></div>
+      <div class="meta">
+        <span class="m-size"></span><span class="m-type"></span><span class="m-dur"></span><span class="m-res"></span>
+      </div>
+    </div>
+
+    <div class="settings">
+      <div class="grid">
+        <div>
+          <label class="fl">Output format</label>
+          <div class="fmtrow">
+            <div class="fmt sel" data-fmt="mp3">MP3</div>
+            <div class="fmt" data-fmt="wav">WAV</div>
+            <div class="fmt" data-fmt="flac">FLAC</div>
+            <div class="fmt" data-fmt="aac">AAC</div>
+          </div>
+        </div>
+        <div class="bitrate-wrap">
+          <label class="fl" for="">Bitrate / quality</label>
+          <select class="bitrate">
+            <option value="128k">128 kbps — speech, small files</option>
+            <option value="192k" selected>192 kbps — balanced (recommended)</option>
+            <option value="320k">320 kbps — best quality</option>
+          </select>
+        </div>
+        <div>
+          <label class="fl">Start time (optional, mm:ss)</label>
+          <input type="text" class="tstart" placeholder="0:00" inputmode="numeric" />
+        </div>
+        <div>
+          <label class="fl">End time (optional, mm:ss)</label>
+          <input type="text" class="tend" placeholder="end of file" inputmode="numeric" />
+        </div>
+      </div>
+      <div style="margin-top:18px"><button class="btn btn-primary btn-lg convert-btn">Convert to MP3</button></div>
+    </div>
+
+    <div class="progresswrap">
+      <div class="bar"><i></i></div>
+      <div class="pstatus">Preparing…</div>
+    </div>
+
+    <div class="notice warn nw"></div>
+    <div class="notice err ne"></div>
+
+    <div class="result">
+      <strong>Your audio is ready.</strong>
+      <audio controls class="preview"></audio>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <a class="btn btn-primary dl" download>Download audio</a>
+        <button class="btn btn-ghost again">Convert another file</button>
+      </div>
+      <div class="meta" style="margin-top:10px"><span class="r-size"></span><span class="r-fmt"></span></div>
+    </div>
+
+    <div class="privacy-note"><span>🔒</span><span>Processed on your device with FFmpeg in your browser. Your file is never uploaded to a server — <a href="#/privacy" data-nav="privacy">how that works</a>.</span></div>
+  </div>
+</template>
+
+<script>
+(function(){
+  "use strict";
+  /* ---------- Routing ---------- */
+  var routes = {"":"home","/":"home","/mp4-to-mp3":"mp4-to-mp3","/mov-to-mp3":"mov-to-mp3","/webm-to-mp3":"webm-to-mp3","/pricing":"pricing","/how-to":"how-to","/about":"about","/privacy":"privacy","/terms":"terms","/contact":"contact"};
+  function currentRoute(){
+    var h = location.hash.replace(/^#/,"");
+    return routes.hasOwnProperty(h) ? routes[h] : "home";
+  }
+  function render(){
+    var r = currentRoute();
+    var views = document.querySelectorAll(".view");
+    for (var i=0;i<views.length;i++){ views[i].classList.toggle("active", views[i].id === "view-"+r); }
+    var links = document.querySelectorAll("[data-nav]");
+    for (var j=0;j<links.length;j++){ if (links[j].classList.contains("nl")) links[j].classList.toggle("active", links[j].getAttribute("data-nav")===r); }
+    window.scrollTo(0,0);
+    document.title = titles[r] || titles.home;
+  }
+  var titles = {
+    "home":"Video to Audio — Free Video to MP3 Converter, No Upload",
+    "mp4-to-mp3":"MP4 to MP3 Converter — Free, In Your Browser",
+    "mov-to-mp3":"MOV to MP3 Converter — Free, In Your Browser",
+    "webm-to-mp3":"WebM to MP3 Converter — Free, In Your Browser",
+    "pricing":"Pricing — Video to Audio",
+    "how-to":"How to Convert Video to Audio — Video to Audio",
+    "about":"About — Video to Audio","privacy":"Privacy Policy — Video to Audio",
+    "terms":"Terms of Use — Video to Audio","contact":"Contact — Video to Audio"
+  };
+  window.addEventListener("hashchange", render);
+  /* Switch views on the click itself, not only on hashchange: some webviews
+     and shells swallow or delay hashchange, which made nav taps look dead.
+     Setting the hash too keeps the URL shareable and Back working. */
+  document.addEventListener("click", function(e){
+    var t = e.target;
+    var link = (t && t.closest) ? t.closest("a[data-nav]") : null;
+    if (!link) return;
+    var href = link.getAttribute("href") || "";
+    if (href.charAt(0) !== "#") return;
+    e.preventDefault();
+    if (location.hash !== href) { try { location.hash = href; } catch (err) {} }
+    render();
+  });
+  render();
+
+  /* ---------- FFmpeg 0.12 (shared, lazy, mirror fallbacks) ----------
+     The previous build used @ffmpeg 0.11, whose core is multi-threaded and
+     requires SharedArrayBuffer — i.e. cross-origin isolation (COOP/COEP
+     headers this page is not served with). ff.load() rejected on every
+     ordinary browser, which surfaced as "the conversion engine failed to
+     load". The 0.12 single-thread core (@ffmpeg/core) needs no
+     SharedArrayBuffer, so it loads anywhere. Its core JS/WASM and worker are
+     fetched per-mirror and handed to the engine as same-origin blob URLs,
+     because a cross-origin worker script or WASM fetch is refused by some
+     browsers/webviews even when the CDN sends CORS headers. */
+  var ffmpeg = null, ffmpegReady = null;
+  var MIRRORS = [
+    { lib:"https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.15/dist/umd/ffmpeg.js",
+      worker:"https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.15/dist/umd/814.ffmpeg.js",
+      util:"https://cdn.jsdelivr.net/npm/@ffmpeg/util@0.12.2/dist/umd/index.js",
+      coreJS:"https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/esm/ffmpeg-core.js",
+      coreWasm:"https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/esm/ffmpeg-core.wasm" },
+    { lib:"https://unpkg.com/@ffmpeg/ffmpeg@0.12.15/dist/umd/ffmpeg.js",
+      worker:"https://unpkg.com/@ffmpeg/ffmpeg@0.12.15/dist/umd/814.ffmpeg.js",
+      util:"https://unpkg.com/@ffmpeg/util@0.12.2/dist/umd/index.js",
+      coreJS:"https://unpkg.com/@ffmpeg/core@0.12.10/dist/esm/ffmpeg-core.js",
+      coreWasm:"https://unpkg.com/@ffmpeg/core@0.12.10/dist/esm/ffmpeg-core.wasm" },
+    { lib:"https://registry.npmmirror.com/@ffmpeg/ffmpeg/0.12.15/files/dist/umd/ffmpeg.js",
+      worker:"https://registry.npmmirror.com/@ffmpeg/ffmpeg/0.12.15/files/dist/umd/814.ffmpeg.js",
+      util:"https://registry.npmmirror.com/@ffmpeg/util/0.12.2/files/dist/umd/index.js",
+      coreJS:"https://registry.npmmirror.com/@ffmpeg/core/0.12.10/files/dist/esm/ffmpeg-core.js",
+      coreWasm:"https://registry.npmmirror.com/@ffmpeg/core/0.12.10/files/dist/esm/ffmpeg-core.wasm" }
+  ];
+  function loadScript(src){
+    return new Promise(function(resolve, reject){
+      var s = document.createElement("script");
+      s.src = src; s.async = true;
+      s.onload = function(){ resolve(); };
+      s.onerror = function(){ reject(new Error("Failed to load " + src)); };
+      document.head.appendChild(s);
+    });
+  }
+  function ensureLibs(){
+    if (typeof FFmpegWASM !== "undefined" && typeof FFmpegUtil !== "undefined") return Promise.resolve();
+    var chain = Promise.reject(new Error("start"));
+    MIRRORS.forEach(function(m){
+      chain = chain.catch(function(){
+        var jobs = [];
+        if (typeof FFmpegWASM === "undefined") jobs.push(loadScript(m.lib));
+        if (typeof FFmpegUtil === "undefined") jobs.push(loadScript(m.util));
+        return Promise.all(jobs);
+      });
+    });
+    return chain.then(function(){
+      if (typeof FFmpegWASM === "undefined" || typeof FFmpegUtil === "undefined")
+        throw new Error("engine scripts unavailable");
+    });
+  }
+  function tryLoad(i){
+    if (i >= MIRRORS.length) return Promise.reject(new Error("The conversion engine could not be loaded from any mirror. Check your connection, then press Convert to try again."));
+    var m = MIRRORS[i];
+    var ff = new FFmpegWASM.FFmpeg();
+    var timer = setTimeout(function(){ try { ff.terminate(); } catch (e) {} }, 90000);
+    var toBlobURL = FFmpegUtil.toBlobURL;
+    return Promise.all([
+      toBlobURL(m.coreJS, "text/javascript"),
+      toBlobURL(m.coreWasm, "application/wasm"),
+      toBlobURL(m.worker, "text/javascript")
+    ]).then(function(urls){
+      return ff.load({ coreURL: urls[0], wasmURL: urls[1], classWorkerURL: urls[2] });
+    }).then(function(){
+      clearTimeout(timer); ffmpeg = ff; return ff;
+    }, function(){
+      clearTimeout(timer);
+      try { ff.terminate(); } catch (e) {}
+      return tryLoad(i + 1);
+    });
+  }
+  function loadFFmpeg(){
+    if (ffmpeg) return Promise.resolve(ffmpeg);
+    if (ffmpegReady) return ffmpegReady;
+    ffmpegReady = ensureLibs().then(function(){ return tryLoad(0); });
+    ffmpegReady.catch(function(){ ffmpegReady = null; });
+    return ffmpegReady;
+  }
+  /* Read the picked file in slices instead of one fetchFile() blob read:
+     a single read of a very large file can fail in memory-tight webviews. */
+  function readFileBytes(file){
+    var CHUNK = 32 * 1024 * 1024, out = new Uint8Array(file.size), off = 0, pos = 0;
+    function step(){
+      if (pos >= file.size) return Promise.resolve(out);
+      var end = Math.min(file.size, pos + CHUNK);
+      return file.slice(pos, end).arrayBuffer().then(function(buf){
+        out.set(new Uint8Array(buf), off); off += buf.byteLength; pos = end;
+        return step();
+      });
+    }
+    return step();
+  }
+
+  function fmtBytes(b){
+    if (b === 0) return "0 B";
+    var u=["B","KB","MB","GB"], i=Math.floor(Math.log(b)/Math.log(1024));
+    return (b/Math.pow(1024,i)).toFixed(i?1:0)+" "+u[i];
+  }
+  function fmtDur(s){
+    if (!isFinite(s)) return "";
+    s=Math.round(s); var m=Math.floor(s/60), ss=s%60, h=Math.floor(m/60);
+    if (h) return h+":"+String(m%60).padStart(2,"0")+":"+String(ss).padStart(2,"0");
+    return m+":"+String(ss).padStart(2,"0");
+  }
+  function parseTime(v){
+    v=(v||"").trim(); if(!v) return null;
+    var parts=v.split(":").map(Number);
+    if (parts.some(isNaN)) return null;
+    return parts.reduce(function(a,n){return a*60+n;},0);
+  }
+
+  /* ---------- Converter instances ---------- */
+  var tpl = document.getElementById("converter-tpl");
+  document.querySelectorAll("[data-converter]").forEach(function(host){
+    try {
+      var node = tpl.content.cloneNode(true);
+      host.appendChild(node);
+      initConverter(host, host.getAttribute("data-hint") || "");
+    } catch (e) { /* one broken converter must never take down routing or the other converters */ }
+  });
+
+  function initConverter(root, hint){
+    var $ = function(s){ return root.querySelector(s); };
+    var drop=$(".drop"), input=$(".fileinput"), info=$(".fileinfo"), settings=$(".settings"),
+        pw=$(".progresswrap"), bar=pw.querySelector("i"), pstatus=$(".pstatus"),
+        result=$(".result"), warn=$(".nw"), err=$(".ne"),
+        convertBtn=$(".convert-btn"), bitrateWrap=$(".bitrate-wrap");
+    if (hint) $(".tpl-title").textContent = "Drop your "+hint+" here";
+    var file=null, outFmt="mp3", outUrl=null, busy=false;
+
+    function showNotice(el,msg){ el.textContent=msg; el.classList.add("show"); }
+    function hideNotices(){ warn.classList.remove("show"); err.classList.remove("show"); }
+
+    function setFile(f){
+      hideNotices(); result.classList.remove("show"); pw.classList.remove("show");
+      if (!f) return;
+      if (f.size > 1024*1024*1024){
+        showNotice(err,"That file is "+fmtBytes(f.size)+". The free converter handles files up to 1 GB — larger files are a planned Pro/Studio feature.");
+        return;
+      }
+      file=f;
+      $(".fname").textContent = f.name;
+      $(".m-size").textContent = fmtBytes(f.size);
+      $(".m-type").textContent = (f.type || "video").toUpperCase();
+      $(".m-dur").textContent=""; $(".m-res").textContent="";
+      info.classList.add("show"); settings.classList.add("show");
+      /* Probe duration / dimensions locally */
+      var url=URL.createObjectURL(f), v=document.createElement("video");
+      v.preload="metadata"; v.muted=true; v.src=url;
+      v.onloadedmetadata=function(){
+        $(".m-dur").textContent = "Duration "+fmtDur(v.duration);
+        if (v.videoWidth) $(".m-res").textContent = v.videoWidth+"×"+v.videoHeight;
+        URL.revokeObjectURL(url);
+      };
+      v.onerror=function(){ URL.revokeObjectURL(url); };
+    }
+
+    drop.addEventListener("click", function(e){ if (e.target !== input) input.click(); });
+    input.addEventListener("click", function(e){ e.stopPropagation(); });
+    drop.addEventListener("keydown", function(e){ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); input.click(); }});
+    input.addEventListener("change", function(){ if(input.files[0]) setFile(input.files[0]); input.value=""; });
+    ["dragenter","dragover"].forEach(function(ev){ drop.addEventListener(ev,function(e){ e.preventDefault(); drop.classList.add("drag"); }); });
+    ["dragleave","drop"].forEach(function(ev){ drop.addEventListener(ev,function(e){ e.preventDefault(); drop.classList.remove("drag"); }); });
+    drop.addEventListener("drop", function(e){ var f=e.dataTransfer.files && e.dataTransfer.files[0]; if(f) setFile(f); });
+
+    root.querySelectorAll(".fmt").forEach(function(el){
+      el.addEventListener("click", function(){
+        root.querySelectorAll(".fmt").forEach(function(x){ x.classList.remove("sel"); });
+        el.classList.add("sel"); outFmt=el.getAttribute("data-fmt");
+        bitrateWrap.style.display = (outFmt==="wav"||outFmt==="flac") ? "none" : "";
+        convertBtn.textContent = "Convert to "+outFmt.toUpperCase();
+      });
+    });
+
+    $(".again").addEventListener("click", function(){
+      result.classList.remove("show"); file=null; info.classList.remove("show"); settings.classList.remove("show"); hideNotices();
+    });
+
+    convertBtn.addEventListener("click", function(){
+      if (!file || busy) return;
+      busy=true; hideNotices(); result.classList.remove("show");
+      convertBtn.disabled=true; convertBtn.textContent="Converting…";
+      pw.classList.add("show"); bar.style.width="2%"; pstatus.textContent="Loading the conversion engine (first time only, ~30 MB)…";
+
+      var ext = (file.name.split(".").pop() || "mp4").toLowerCase().replace(/[^a-z0-9]/g,"") || "mp4";
+      var inName = "input."+ext;
+      var outExt = outFmt==="aac" ? "m4a" : outFmt;
+      var outName = "output."+outExt;
+      var base = file.name.replace(/\.[^.]+$/,"") || "audio";
+
+      var onProgress = null;
+      loadFFmpeg().then(function(ff){
+        pstatus.textContent="Reading file…";
+        onProgress = function(p){
+          if (p && p.progress>0 && p.progress<=1){ bar.style.width=Math.max(3,Math.round(p.progress*100))+"%"; pstatus.textContent="Converting… "+Math.round(p.progress*100)+"%"; }
+        };
+        ff.on("progress", onProgress);
+        return readFileBytes(file).then(function(data){
+          return ff.writeFile(inName, data);
+        }).then(function(){
+          var args=[];
+          var st=parseTime($(".tstart").value), en=parseTime($(".tend").value);
+          if (st!==null) args.push("-ss", String(st));
+          args.push("-i", inName);
+          if (en!==null && st!==null && en>st) args.push("-t", String(en-st));
+          else if (en!==null && st===null) args.push("-t", String(en));
+          args.push("-vn");
+          var br=$(".bitrate").value;
+          if (outFmt==="mp3") args.push("-codec:a","libmp3lame","-b:a",br);
+          else if (outFmt==="wav") args.push("-codec:a","pcm_s16le");
+          else if (outFmt==="flac") args.push("-codec:a","flac");
+          else args.push("-codec:a","aac","-b:a",br);
+          args.push(outName);
+          pstatus.textContent="Converting on your device…";
+          return ff.exec(args);
+        }).then(function(code){
+          if (code !== 0) throw new Error("FFmpeg could not extract audio from this file (exit "+code+"). The file may use a codec the web engine doesn't include — MP4 input works best.");
+          return ff.readFile(outName);
+        }).then(function(data){
+          var mime = outFmt==="mp3" ? "audio/mpeg" : outFmt==="wav" ? "audio/wav" : outFmt==="flac" ? "audio/flac" : "audio/mp4";
+          var blob=new Blob([data.buffer], {type:mime});
+          if (outUrl) URL.revokeObjectURL(outUrl);
+          outUrl=URL.createObjectURL(blob);
+          var dl=$(".dl"); dl.href=outUrl; dl.setAttribute("download", base+"."+outExt);
+          $(".preview").src=outUrl;
+          $(".r-size").textContent="Output "+fmtBytes(blob.size);
+          $(".r-fmt").textContent=outFmt.toUpperCase()+(outFmt==="mp3"||outFmt==="aac" ? " · "+$(".bitrate").value.replace("k"," kbps") : " · lossless");
+          bar.style.width="100%"; pstatus.textContent="Done.";
+          result.classList.add("show");
+          ff.deleteFile(inName).catch(function(){});
+          ff.deleteFile(outName).catch(function(){});
+        });
+      }).catch(function(e){
+        showNotice(err, "Conversion failed: " + (e && e.message ? e.message : "something went wrong. Very large files and some MKV/AVI codecs can exceed what a browser tab can handle — try a smaller file or MP4 input."));
+      }).finally(function(){
+        if (ffmpeg && onProgress){ try { ffmpeg.off("progress", onProgress); } catch (e) {} }
+        busy=false; convertBtn.disabled=false; convertBtn.textContent="Convert to "+outFmt.toUpperCase();
+      });
+    });
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>
