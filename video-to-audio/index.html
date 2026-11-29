@@ -68,7 +68,10 @@
   .drop .big{font-size:1.25rem;font-weight:700;letter-spacing:-.01em;margin:10px 0 4px}
   .drop .small{color:var(--muted);font-size:.9rem;max-width:340px;line-height:1.55}
   .drop .icon{font-size:28px;line-height:1;color:var(--blue);font-weight:700}
-  .drop .fileinput{display:block;margin:16px auto 0;max-width:100%;font-family:var(--font);font-size:.9rem;color:var(--muted)}
+  .filepick{display:flex;align-items:center;gap:10px;margin-top:16px;flex-wrap:wrap;justify-content:center;max-width:100%}
+  .filepick-btn{display:inline-flex;align-items:center;justify-content:center;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:5px;padding:8px 16px;font-weight:600;font-size:.9rem;line-height:1.2}
+  .drop:hover .filepick-btn,.drop.drag .filepick-btn{border-color:var(--blue);color:var(--blue)}
+  .filepick-name{color:var(--muted);font-size:.9rem;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:5px;font-family:var(--font);font-weight:700;cursor:pointer;padding:10px 20px;font-size:1rem;text-decoration:none}
   .btn-primary{background:var(--blue);color:#fff}
   .btn-primary:hover{background:var(--blue-hover)}
@@ -598,7 +601,7 @@
         <div class="icon">↑</div>
         <div class="big tpl-title">Drop your video here</div>
         <div class="small">or click to browse — MP4, MOV, WebM, AVI, MKV · up to 1 GB · nothing is uploaded</div>
-        <input type="file" class="fileinput" accept="video/*,.mkv,.avi,.mov,.mp4,.webm" />
+        <div class="filepick" aria-hidden="true"><span class="filepick-btn">Choose file</span><span class="filepick-name">No file chosen</span></div>
       </div>
 
       <div class="fileinfo">
@@ -862,7 +865,7 @@
 
   function initConverter(root, hint){
     var $ = function(s){ return root.querySelector(s); };
-    var drop=$(".drop"), input=$(".fileinput"), info=$(".fileinfo"), settings=$(".settings"),
+    var drop=$(".drop"), info=$(".fileinfo"), settings=$(".settings"),
         pw=$(".progresswrap"), bar=pw.querySelector("i"), pstatus=$(".pstatus"),
         result=$(".result"), warn=$(".nw"), err=$(".ne"),
         convertBtn=$(".convert-btn"), bitrateWrap=$(".bitrate-wrap"),
@@ -888,6 +891,7 @@
       }
       file=f;
       if (bignum) bignum.textContent = "–:––";
+      var pickName = $(".filepick-name"); if (pickName) pickName.textContent = f.name;
       $(".fname").textContent = f.name;
       $(".m-size").textContent = fmtBytes(f.size);
       $(".m-type").textContent = (f.type || "video").toUpperCase();
@@ -905,10 +909,24 @@
       v.onerror=function(){ URL.revokeObjectURL(url); };
     }
 
-    drop.addEventListener("click", function(e){ if (e.target !== input) input.click(); });
-    input.addEventListener("click", function(e){ e.stopPropagation(); });
-    drop.addEventListener("keydown", function(e){ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); input.click(); }});
-    input.addEventListener("change", function(){ if(input.files[0]) setFile(input.files[0]); input.value=""; });
+    /* No static file input in the markup: a native input renders its button
+       and "no file chosen" text in the browser's own language, which cannot
+       be restyled — so the visible picker here is custom English text, and
+       the real input is created on demand, clicked, and removed after use. */
+    function openPicker(){
+      var inp=document.createElement("input");
+      inp.type="file";
+      inp.accept="video/*,.mkv,.avi,.mov,.mp4,.webm";
+      inp.style.display="none";
+      inp.addEventListener("change", function(){
+        if (inp.files && inp.files[0]) setFile(inp.files[0]);
+        if (inp.parentNode) inp.parentNode.removeChild(inp);
+      });
+      document.body.appendChild(inp);
+      inp.click();
+    }
+    drop.addEventListener("click", function(){ openPicker(); });
+    drop.addEventListener("keydown", function(e){ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); openPicker(); }});
     ["dragenter","dragover"].forEach(function(ev){ drop.addEventListener(ev,function(e){ e.preventDefault(); drop.classList.add("drag"); }); });
     ["dragleave","drop"].forEach(function(ev){ drop.addEventListener(ev,function(e){ e.preventDefault(); drop.classList.remove("drag"); }); });
     drop.addEventListener("drop", function(e){ var f=e.dataTransfer.files && e.dataTransfer.files[0]; if(f) setFile(f); });
@@ -925,6 +943,7 @@
 
     $(".again").addEventListener("click", function(){
       result.classList.remove("show"); file=null; info.classList.remove("show"); settings.classList.remove("show"); hideNotices();
+      var pickNameReset = $(".filepick-name"); if (pickNameReset) pickNameReset.textContent = "No file chosen";
       if (bignum) bignum.textContent = "–:––";
       updateRo();
     });
