@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light" />
+<meta name="description" content="Extract hashtags and keywords from a video title, description or page source, then generate copy-ready YouTube tags within the 500-character limit. Free, no sign-in." />
+<title>YouTube Tag Extractor & Generator — Free, Copy-Ready Tags</title>
+<link rel="canonical" href="https://speechtotext.biz/youtube-tag-extractor/" />
+<link rel="icon" href="/favicon.ico" sizes="48x48" /><link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" /><link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&display=swap" rel="stylesheet" />
+<meta property="og:title" content="YouTube Tag Extractor & Generator — Free, Copy-Ready Tags" /><meta property="og:description" content="Extract hashtags and keywords from a video title, description or page source, then generate copy-ready YouTube tags within the 500-character limit. Free, no sign-in." /><meta property="og:url" content="https://speechtotext.biz/youtube-tag-extractor/" /><meta property="og:image" content="https://speechtotext.biz/og-image.jpg" /><meta name="twitter:card" content="summary_large_image" />
+<link rel="stylesheet" href="../assets/speech-to-text/styles.css" />
+<style>
+:root{color-scheme:light;--bg:#f3f4f1;--card:#fff;--ink:#111;--ink2:#666;--line:#d8dad3;--accent:#b3122b;--sans:'Archivo',system-ui,-apple-system,'Segoe UI',sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
+a{color:var(--accent)}
+.wrap{max-width:820px;margin:0 auto;padding:0 20px}
+.hero{background:var(--accent);color:#fff;padding:28px 0 44px}
+.hero h1{font-size:clamp(2rem,4.6vw,2.8rem);line-height:1.12;letter-spacing:-.03em;margin:0 0 12px;font-weight:800}
+.hero .lede{font-size:1.05rem;line-height:1.6;color:rgba(255,255,255,.92);margin:0;max-width:640px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-family:var(--sans);font-weight:700;font-size:1rem;min-height:3rem;padding:0 22px;border-radius:5px;border:1px solid transparent;text-decoration:none;cursor:pointer;background:var(--card);color:var(--ink)}
+.btn.primary{background:var(--accent);color:#fff}
+.btn.ghost{background:var(--card);border-color:var(--line);color:var(--ink)}
+.btn.rec{background:var(--ink);color:#fff}
+.btn.rec.live{background:var(--accent);color:#fff}
+.btn.small{min-height:2.6rem;padding:0 16px;font-size:.92rem}
+.btn[disabled]{opacity:.55;cursor:not-allowed}
+.prose h2{font-size:1.3rem;margin:34px 0 8px;letter-spacing:-.015em;font-weight:800}
+.prose p,.prose li{color:var(--ink2);line-height:1.7}
+.prose strong{color:var(--ink)}
+.prose ul{padding-left:20px}
+.prose li{margin-bottom:7px}
+.callout{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin:20px 0}
+.callout p{margin:0}
+.page-pad{padding:48px 0 24px}
+.related{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:26px;margin:8px 0 56px}
+.related h2{margin:0 0 6px;font-size:1.15rem}
+.related .rel-note{margin:0 0 14px;color:var(--ink2);font-size:.93rem}
+.related ul{display:grid;grid-template-columns:1fr;gap:10px;margin:0;padding:0;list-style:none}
+@media(min-width:640px){.related ul{grid-template-columns:1fr 1fr}}
+.related a{color:var(--ink);text-decoration:none;font-weight:600;font-size:.95rem}
+.related a:hover{color:var(--accent)}
+header.site{position:sticky;top:0;z-index:40;background:var(--bg);border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;gap:10px 18px;flex-wrap:wrap;padding:12px 20px;max-width:1100px;margin:0 auto}
+.brand{font-weight:800;font-size:1.05rem;letter-spacing:-.02em;color:var(--ink);text-decoration:none;display:flex;align-items:center;gap:9px}
+.bars{display:inline-flex;align-items:flex-end;gap:2.5px;height:16px;flex:none}
+.bars i{display:block;width:3.5px;border-radius:2px;background:var(--accent)}
+.bars i:nth-child(1){height:7px}.bars i:nth-child(2){height:13px}.bars i:nth-child(3){height:16px}.bars i:nth-child(4){height:10px}.bars i:nth-child(5){height:14px}
+.nav-mid{display:flex;gap:2px;flex-wrap:wrap}
+.nav a.nl{color:var(--ink2);text-decoration:none;font-size:.88rem;font-weight:600;padding:9px 7px;display:inline-flex;align-items:center;min-height:2.75rem}
+.nav a.nl:hover{color:var(--ink)}
+footer.site{border-top:1px solid var(--line);padding:40px 20px}
+.foot-inner{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:1fr;gap:26px}
+@media(min-width:820px){.foot-inner{grid-template-columns:minmax(0,5fr) minmax(0,3fr) minmax(0,3fr) minmax(0,3fr);gap:36px}}
+footer h4{font-size:.8rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--ink);margin:0 0 10px}
+footer .fl{display:block;color:var(--ink2);text-decoration:none;font-size:.9rem;padding:4px 0;min-height:2rem}
+footer .fl:hover{color:var(--accent)}
+.foot-brand{font-weight:800;font-size:1rem;color:var(--ink);text-decoration:none;display:flex;align-items:center;gap:9px}
+.fine{color:var(--ink2);font-size:.85rem;line-height:1.6;margin:12px 0 0;max-width:460px}
+.tool{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:24px;margin:-34px 0 8px;position:relative;box-shadow:0 10px 30px rgba(0,0,0,.08)}
+.tool h2{margin:0 0 4px;font-size:1.25rem;font-weight:800;letter-spacing:-.015em}
+.tool .sub{color:var(--ink2);margin:0 0 18px;font-size:.95rem}
+.grid{display:grid;grid-template-columns:1fr;gap:14px}
+@media(min-width:640px){.grid{grid-template-columns:1fr 1fr}}
+label.f{display:block;font-size:.85rem;font-weight:700;margin:0 0 6px}
+input[type=file],input[type=text],select{width:100%;font-family:var(--sans);font-size:.95rem;padding:10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
+.hint{color:var(--ink2);font-size:.85rem;margin:6px 0 0}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0 0;align-items:center}
+.rec-dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#fff}
+.rec.live .rec-dot{animation:pulse 1.1s infinite}
+@keyframes pulse{50%{opacity:.25}}
+#recTime{font-variant-numeric:tabular-nums;font-weight:800}
+.status{margin:14px 0 0;color:var(--ink2);font-size:.93rem;min-height:1.4em}
+.status.err{color:var(--accent);font-weight:600}
+.bar{height:8px;background:var(--bg);border:1px solid var(--line);border-radius:99px;overflow:hidden;margin:10px 0 0;display:none}
+.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .3s}
+.usage{font-size:.88rem;color:var(--ink2);margin-top:14px}
+.usage .ubar{width:100%;height:6px;background:var(--line);overflow:hidden;margin-top:7px;border-radius:99px}
+.usage .ubar i{display:block;height:100%;background:var(--accent);width:0%}
+.usage b{color:var(--ink)}
+audio#player{width:100%;margin:16px 0 0;display:none}
+.notes{margin:20px 0 0;display:none}
+.notes.show{display:block}
+.seg{display:flex;gap:12px;padding:10px 0;border-top:1px solid var(--line);align-items:flex-start}
+.seg .ts{flex:none;font-family:var(--sans);font-weight:700;font-size:.85rem;color:var(--accent);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:5px 9px;cursor:pointer;font-variant-numeric:tabular-nums}
+.seg p{margin:2px 0 0;flex:1;line-height:1.65;outline:none;border-radius:6px;padding:2px 6px}
+.seg p:focus{background:var(--bg)}
+.seg .del{flex:none;border:0;background:none;color:var(--ink2);cursor:pointer;font-size:1rem;padding:4px}
+.seg.playing{background:#fdf2f3}
+
+input[type=number],input[type=range],textarea{width:100%;font-family:var(--sans);font-size:.95rem;padding:10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
+textarea{min-height:110px;resize:vertical}
+.result{background:#fdf2f3;border:1px solid #f0c9cf;border-radius:10px;padding:18px 20px;margin:18px 0 0}
+.result h3{margin:0 0 6px;font-size:1.15rem}
+.result p{margin:4px 0;color:var(--ink2)}
+.pbar{height:10px;background:var(--bg);border:1px solid var(--line);border-radius:99px;overflow:hidden;margin:6px 0 12px}
+.pbar i{display:block;height:100%;background:var(--accent);width:0;transition:width .3s}
+.plabel{display:flex;justify-content:space-between;font-size:.9rem;font-weight:600}
+.plabel span:last-child{color:var(--ink2);font-weight:500}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}
+.chip{background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:5px 12px;font-size:.88rem;font-weight:600;cursor:pointer}
+.chip:hover{border-color:var(--accent);color:var(--accent)}
+table.calc{width:100%;border-collapse:collapse;margin:14px 0;font-size:.95rem}
+table.calc th,table.calc td{border-bottom:1px solid var(--line);padding:9px 6px;text-align:left}
+table.calc th{font-size:.82rem;text-transform:uppercase;letter-spacing:.05em;color:var(--ink2)}
+.thumb-grid{display:grid;grid-template-columns:1fr;gap:18px;margin:16px 0 0}
+@media(min-width:640px){.thumb-grid{grid-template-columns:1fr 1fr}}
+.thumb-card{border:1px solid var(--line);border-radius:10px;padding:14px;background:#fff}
+.thumb-card img.main{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:6px;display:block;background:#222}
+.thumb-row{display:flex;gap:12px;align-items:flex-start;margin-top:10px}
+.thumb-row img.small{width:168px;aspect-ratio:16/9;object-fit:cover;border-radius:4px;background:#222}
+.thumb-row img.mobile{width:120px;aspect-ratio:16/9;object-fit:cover;border-radius:4px;background:#222}
+.thumb-title{font-weight:700;font-size:.92rem;line-height:1.35}
+.score{font-size:1.6rem;font-weight:800;color:var(--accent)}
+.check{display:flex;gap:9px;align-items:flex-start;font-size:.93rem;color:var(--ink2);margin:8px 0}
+.check input{margin-top:4px}
+.big-num{font-size:clamp(1.7rem,4vw,2.3rem);font-weight:800;letter-spacing:-.02em}
+</style>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "name": "YouTube Tag Extractor & Generator", "url": "https://speechtotext.biz/youtube-tag-extractor/", "applicationCategory": "ProductivityApplication", "operatingSystem": "Web", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Can I see the exact tags another video uses?", "acceptedAnswer": {"@type": "Answer", "text": "Not reliably \u2014 YouTube removed public tag lists, and browser extensions that show them scrape page data that is often incomplete. Extracting hashtags and repeated phrases from the title and description gets you the targeting that matters."}}, {"@type": "Question", "name": "How many tags should I use?", "acceptedAnswer": {"@type": "Answer", "text": "8\u201315 focused tags. YouTube allows 500 characters total; relevance beats volume."}}, {"@type": "Question", "name": "Do tags still affect ranking?", "acceptedAnswer": {"@type": "Answer", "text": "Slightly, mainly for misspellings and ambiguous topics. Title, thumbnail CTR and watch time matter far more."}}]}]}</script>
+<!-- Google tag (gtag.js) --><script async src="https://www.googletagmanager.com/gtag/js?id=G-HM24P9N4VT"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-HM24P9N4VT');</script></head>
+<body>
+<header class="site">
+  <div class="nav">
+    <a class="brand" href="../index.html"><span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>Speech&nbsp;to&nbsp;Text</a>
+    <nav class="nav-mid" aria-label="Creator Tools">
+      <a class="nl" href="../transcribe-youtube-video/">YouTube video</a>
+      <a class="nl" href="../youtube-monetization-checker/">Monetization checker</a>
+      <a class="nl" href="../youtube-tag-extractor/">Tag extractor</a>
+      <a class="nl" href="../youtube-thumbnail-tester/">Thumbnail tester</a>
+      <a class="nl" href="../youtube-money-calculator/">Money calculator</a>
+      <a class="nl" href="../video-to-srt/">Video to SRT</a>
+      <a class="nl" href="../subtitle-translator/">Subtitle translator</a>
+      <a class="nl" href="../pages/pricing.html">Pricing</a>
+    </nav>
+  </div>
+</header>
+<main>
+<section class="hero"><div class="wrap"><h1>YouTube tag extractor — pull the tags, build a better set.</h1><p class="lede">Paste a video title and description (or the page source) to extract its hashtags and keywords, then generate a clean, copy-ready tag set that fits YouTube's 500-character limit. Free, no sign-in.</p></div></section>
+<div class="wrap"><section class="tool" id="tool"><h2>Extract &amp; generate tags</h2><p class="sub">Paste text from any video — or just your topic — and get a tag set you can paste into YouTube Studio.</p>
+<label class="f" for="src">Video title + description (or page source)</label>
+<textarea id="src" placeholder="e.g. How I Transcribe YouTube Videos Free in 2026 — full workflow&#10;In this video I show my free speech to text workflow... #transcription #youtubetips"></textarea>
+<div class="grid" style="margin-top:14px">
+<div><label class="f" for="topic">Main topic / keyword</label><input type="text" id="topic" placeholder="e.g. transcribe youtube video" /></div>
+<div><label class="f" for="niche">Channel niche (optional)</label><input type="text" id="niche" placeholder="e.g. creator tools" /></div>
+</div>
+<div class="actions"><button class="btn primary" id="go" type="button">Extract &amp; generate tags</button>
+<button class="btn ghost small" id="sample" type="button">Try a sample</button></div>
+<div id="out" style="display:none">
+<div class="chips" id="chips"></div>
+<p class="hint" id="count"></p>
+<label class="f" for="tagText" style="margin-top:14px">Copy-ready tag list (click a tag above to remove it)</label>
+<textarea id="tagText" readonly></textarea>
+<div class="actions"><button class="btn primary small" id="copy" type="button">Copy tags</button>
+<button class="btn ghost small" id="copyHash" type="button">Copy as hashtags</button></div>
+</div>
+<p class="hint">Honest note: YouTube stopped exposing other videos' tag lists years ago, and tags are a minor ranking signal next to title, thumbnail and watch time. Use this to cover misspellings and phrasing variants of your topic — not as a growth hack.</p></section></div>
+<div class="wrap prose page-pad"><h2>What actually belongs in the tag box</h2>
+<p>YouTube's own guidance: tags help when your topic is commonly misspelled or phrased several ways. A good set is 8–15 tags: your exact topic, two or three natural variants ("transcribe youtube video", "youtube video to text", "youtube transcript generator"), one broader category tag, and your channel name. Filling all 500 characters with loosely related phrases does not help and can blur what the video is about.</p>
+<h2>How the extraction works</h2>
+<p>Paste a title + description and the tool pulls every hashtag, then mines repeated two- and three-word phrases — the phrases a creator repeats are usually the phrases they are targeting. Paste a video page's source (right-click → View page source) and it also reads the embedded keywords field when present. Generated variants add the search patterns viewers actually type: "how to…", "…free", "…2026", "…tutorial", "best…".</p>
+<h2>Tags are the last 5% — fix the first 95%</h2>
+<p>Click-through is decided by the <a href="../youtube-thumbnail-tester/">thumbnail</a> and title; retention by the first 30 seconds. If the video is speech-heavy, accurate captions also get indexed: <a href="../transcribe-youtube-video/">transcribe it here</a>, export SRT, and upload captions instead of relying on auto-captions. Then check the <a href="../youtube-monetization-checker/">monetization checker</a> to see what the views are building toward.</p><h2>What it costs</h2>
+<p>This tool is free, no sign-in. It sits next to the Speech to Text transcriber: the <strong>Free plan includes 60 browser minutes a month</strong> plus a <strong>10-minute cloud trial each month when you sign in</strong>. <strong>Pro Monthly is $4.99 USD per month</strong> (unlimited browser minutes, 300 cloud minutes/month); <strong>Pro Yearly is $39 USD per year</strong> (unlimited browser minutes, 600 cloud minutes/month). See the <a href="../pages/pricing.html">pricing page</a>.</p>
+<div class="actions"><button type="button" class="btn primary" data-checkout-plan="monthly" disabled>Monthly — $4.99/month</button>
+<button type="button" class="btn primary" data-checkout-plan="yearly" disabled>Yearly — $39/year (best value)</button></div><h2>Frequently asked questions</h2><h2 style="font-size:1.05rem">Can I see the exact tags another video uses?</h2><p>Not reliably — YouTube removed public tag lists, and browser extensions that show them scrape page data that is often incomplete. Extracting hashtags and repeated phrases from the title and description gets you the targeting that matters.</p><h2 style="font-size:1.05rem">How many tags should I use?</h2><p>8–15 focused tags. YouTube allows 500 characters total; relevance beats volume.</p><h2 style="font-size:1.05rem">Do tags still affect ranking?</h2><p>Slightly, mainly for misspellings and ambiguous topics. Title, thumbnail CTR and watch time matter far more.</p>
+<p style="margin-top:26px"><a class="btn primary" href="#tool">Use the tool now</a></p></div>
+<div class="wrap"><div class="related"><h2>Creator Tools</h2><p class="rel-note">Free · no sign-in. The full publish pack, in your browser.</p><ul>
+<li><a href="../youtube-monetization-checker/">YouTube monetization checker</a></li>
+<li><a href="../youtube-tag-extractor/">YouTube tag extractor</a></li>
+<li><a href="../youtube-thumbnail-tester/">YouTube thumbnail tester</a></li>
+<li><a href="../youtube-money-calculator/">YouTube money calculator</a></li>
+<li><a href="../transcribe-youtube-video/">Transcribe a YouTube video</a></li>
+<li><a href="../video-to-srt/">Video to SRT subtitles</a></li>
+<li><a href="../subtitle-translator/">Subtitle translator</a></li>
+<li><a href="../pages/pricing.html">Pricing — Pro $4.99/month · $39/year</a></li></ul></div></div>
+</main>
+<footer class="site">
+  <div class="foot-inner">
+    <div>
+      <div class="foot-brand"><span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>Speech to Text</div>
+      <p class="fine">Free creator tools that run in your browser — nothing you type or upload here leaves this tab. Transcription: Free plan 60 browser minutes/month plus 10 cloud trial minutes/month with sign-in. Pro $4.99/month or $39/year. Contact: <!--email_off--><a href="mailto:hello@speechtotext.biz">hello@speechtotext.biz</a><!--/email_off--></p>
+    </div>
+    <div>
+      <h4>Creator Tools</h4>
+      <a class="fl" href="../youtube-monetization-checker/">YouTube monetization checker</a>
+      <a class="fl" href="../youtube-tag-extractor/">YouTube tag extractor</a>
+      <a class="fl" href="../youtube-thumbnail-tester/">YouTube thumbnail tester</a>
+      <a class="fl" href="../youtube-money-calculator/">YouTube money calculator</a>
+      <a class="fl" href="../transcribe-youtube-video/">Transcribe YouTube video</a>
+      <a class="fl" href="../video-to-srt/">Video to SRT</a>
+      <a class="fl" href="../subtitle-translator/">Subtitle translator</a>
+    </div>
+    <div>
+      <h4>Tools</h4>
+      <a class="fl" href="../index.html">Speech to text transcriber</a>
+      <a class="fl" href="../tiktok-transcript-extractor/">TikTok transcript extractor</a>
+      <a class="fl" href="../transcription-with-timestamps/">Transcription with timestamps</a>
+      <a class="fl" href="../pages/burn-subtitles.html">Burn subtitles into video</a>
+      <a class="fl" href="../pages/pricing.html">Pricing</a>
+    </div>
+    <div>
+      <h4>Support &amp; legal</h4>
+      <a class="fl" href="../index.html#about">About</a>
+      <a class="fl" href="../pages/privacy.html">Privacy</a>
+      <a class="fl" href="../pages/terms.html">Terms</a>
+      <a class="fl" href="../pages/contact.html">Contact</a>
+      <a class="fl" href="../pages/refund.html">Refund policy</a>
+    </div>
+  </div>
+</footer>
+<script>(function(){
+var $=function(id){return document.getElementById(id)};
+var tags=[];
+var STOP={the:1,a:1,an:1,and:1,or:1,to:1,of:1,in:1,on:1,for:1,with:1,your:1,you:1,how:1,my:1,i:1,this:1,that:1,it:1,is:1,are:1,be:1,at:1,by:1,from:1,as:1,will:1,can:1,do:1,what:1,when:1,free:0};
+function clean(s){return s.toLowerCase().replace(/[^a-z0-9\s-]/g,' ').replace(/\s+/g,' ').trim()}
+function add(t){t=clean(t);if(t.length>=3&&t.length<=60&&tags.indexOf(t)<0)tags.push(t)}
+function extract(){
+ tags=[];
+ var src=$('src').value, topic=clean($('topic').value), niche=clean($('niche').value);
+ var hash=src.match(/#[A-Za-z0-9_]+/g)||[];
+ hash.forEach(function(h){add(h.slice(1).replace(/([a-z])([A-Z])/g,'$1 $2'))});
+ var kw=src.match(/"keywords"\s*:\s*"([^"]+)"/);
+ if(kw)kw[1].split(',').forEach(add);
+ var meta=src.match(/name=["']keywords["'][^>]*content=["']([^"']+)["']/i);
+ if(meta)meta[1].split(',').forEach(add);
+ var text=clean(src.replace(/<[^>]+>/g,' '));
+ var words=text.split(' ').filter(function(w){return w.length>2&&!STOP[w]});
+ var freq={};
+ for(var n=3;n>=2;n--){
+   for(var i=0;i+n<=words.length;i++){
+     var p=words.slice(i,i+n).join(' ');
+     freq[p]=(freq[p]||0)+1;
+   }
+ }
+ Object.keys(freq).filter(function(p){return freq[p]>=2})
+   .sort(function(a,b){return freq[b]-freq[a]||b.length-a.length})
+   .slice(0,10).forEach(add);
+ if(topic){
+   add(topic);
+   ['how to '+topic,topic+' free',topic+' tutorial',topic+' 2026','best '+topic,topic+' online',topic+' step by step'].forEach(add);
+   var tw=topic.split(' ');
+   if(tw.length>2)add(tw.slice(0,2).join(' '));
+ }
+ if(niche)add(niche);
+ if(!tags.length&&words.length)words.slice(0,8).forEach(add);
+ render();
+}
+function render(){
+ var box=$('chips');box.innerHTML='';
+ var total=0,kept=[];
+ tags.forEach(function(t){
+   var len=t.length+(kept.length?2:0);
+   if(total+len>500)return;
+   total+=len;kept.push(t);
+   var c=document.createElement('button');c.type='button';c.className='chip';c.textContent=t+' \u00d7';
+   c.title='Remove';
+   c.addEventListener('click',function(){tags=tags.filter(function(x){return x!==t});render()});
+   box.appendChild(c);
+ });
+ $('out').style.display=kept.length?'block':'none';
+ $('tagText').value=kept.join(', ');
+ $('count').textContent=kept.length+' tags \u00b7 '+total+' / 500 characters'+(tags.length>kept.length?' \u00b7 '+(tags.length-kept.length)+' trimmed to fit the limit':'');
+}
+function copyText(t,btn){
+ var done=function(){var o=btn.textContent;btn.textContent='Copied';setTimeout(function(){btn.textContent=o},1500)};
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,done);else done();
+}
+$('go').addEventListener('click',extract);
+$('sample').addEventListener('click',function(){
+ $('src').value='How I Transcribe YouTube Videos Free in 2026\nMy free speech to text workflow for youtube transcripts: transcribe youtube video to text, export SRT subtitles, and fix captions fast. Speech to text free, no uploads. #transcription #YouTubeTips #captions';
+ $('topic').value='transcribe youtube video';$('niche').value='creator tools';extract();
+});
+$('copy').addEventListener('click',function(){copyText($('tagText').value,this)});
+$('copyHash').addEventListener('click',function(){
+ copyText($('tagText').value.split(', ').slice(0,3).map(function(t){return '#'+t.replace(/\s+/g,'')}).join(' '),this);
+});
+})();</script>
+<script src="/assets/account.js?v=20261213-account-panel"></script>
+</body>
+</html>
